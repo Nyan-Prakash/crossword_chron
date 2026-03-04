@@ -1,2 +1,5 @@
 // src/components/crossword — barrel export
-// CrosswordGrid, CrosswordCell, CrosswordKeyboard, CluePanel will be added here
+export { CrosswordCell } from './CrosswordCell';
+export { CrosswordGrid } from './CrosswordGrid';
+export { CrosswordKeyboard } from './CrosswordKeyboard';
+export { CluePanel } from './CluePanel';
