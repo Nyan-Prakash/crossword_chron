@@ -26,6 +26,11 @@ export async function getOrCreateDeviceId(): Promise<string> {
  * Reads the device ID from storage. Returns null if not yet initialised.
  * Prefer `getOrCreateDeviceId` in most cases.
  */
-export async function readDeviceId(): Promise<string | null> {
+export async function getDeviceId(): Promise<string | null> {
   return AsyncStorage.getItem(DEVICE_ID_KEY);
 }
+
+/**
+ * @deprecated Use `getDeviceId` instead.
+ */
+export const readDeviceId = getDeviceId;

@@ -3,7 +3,15 @@
  * Target: >95% coverage per PRD §15.1
  * Covers all timezone/midnight edge cases.
  */
-import { calculateStreak, calculateLongestStreak, isToday, getTodayString } from '../../src/lib/streak-utils';
+import {
+  calculateStreak,
+  calculateLongestStreak,
+  isToday,
+  getTodayString,
+  getMilestone,
+  getStreakMessage,
+  isStreakAtRisk,
+} from '../../src/lib/streak-utils';
 import { format, subDays } from 'date-fns';
 
 const today = format(new Date(), 'yyyy-MM-dd');
@@ -98,5 +106,103 @@ describe('getTodayString', () => {
   it('returns today in YYYY-MM-DD format', () => {
     expect(getTodayString()).toBe(today);
     expect(getTodayString()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe('getMilestone', () => {
+  it('returns 3 when streak is exactly 3', () => {
+    expect(getMilestone(3)).toBe(3);
+  });
+
+  it('returns 7 when streak is exactly 7', () => {
+    expect(getMilestone(7)).toBe(7);
+  });
+
+  it('returns 14 when streak is exactly 14', () => {
+    expect(getMilestone(14)).toBe(14);
+  });
+
+  it('returns 30 when streak is exactly 30', () => {
+    expect(getMilestone(30)).toBe(30);
+  });
+
+  it('returns 60 when streak is exactly 60', () => {
+    expect(getMilestone(60)).toBe(60);
+  });
+
+  it('returns 100 when streak is exactly 100', () => {
+    expect(getMilestone(100)).toBe(100);
+  });
+
+  it('returns 365 when streak is exactly 365', () => {
+    expect(getMilestone(365)).toBe(365);
+  });
+
+  it('returns null when streak is 29 (not a milestone)', () => {
+    expect(getMilestone(29)).toBeNull();
+  });
+
+  it('returns null when streak is 0', () => {
+    expect(getMilestone(0)).toBeNull();
+  });
+
+  it('returns null for non-milestone values', () => {
+    expect(getMilestone(1)).toBeNull();
+    expect(getMilestone(5)).toBeNull();
+    expect(getMilestone(31)).toBeNull();
+    expect(getMilestone(99)).toBeNull();
+  });
+});
+
+describe('getStreakMessage', () => {
+  it('returns a start message for streak 0', () => {
+    const msg = getStreakMessage(0);
+    expect(typeof msg).toBe('string');
+    expect(msg.length).toBeGreaterThan(0);
+  });
+
+  it('returns an encouraging message for streak 1', () => {
+    const msg = getStreakMessage(1);
+    expect(typeof msg).toBe('string');
+    expect(msg.length).toBeGreaterThan(0);
+  });
+
+  it('returns a message for every milestone', () => {
+    [3, 7, 14, 30, 60, 100, 365].forEach((streak) => {
+      const msg = getStreakMessage(streak);
+      expect(typeof msg).toBe('string');
+      expect(msg.length).toBeGreaterThan(0);
+    });
+  });
+
+  it('includes the streak number in the message for streak > 1', () => {
+    const msg = getStreakMessage(47);
+    expect(msg).toContain('47');
+  });
+});
+
+describe('isStreakAtRisk', () => {
+  it('returns true when played yesterday but not today', () => {
+    expect(isStreakAtRisk([yesterday])).toBe(true);
+  });
+
+  it('returns true when played yesterday and other past dates, but not today', () => {
+    expect(isStreakAtRisk([twoDaysAgo, yesterday])).toBe(true);
+  });
+
+  it('returns false when played both yesterday and today', () => {
+    expect(isStreakAtRisk([yesterday, today])).toBe(false);
+  });
+
+  it('returns false when played today (streak safe)', () => {
+    expect(isStreakAtRisk([today])).toBe(false);
+  });
+
+  it('returns false when not played yesterday or today (streak already broken)', () => {
+    expect(isStreakAtRisk([twoDaysAgo, threeDaysAgo])).toBe(false);
+  });
+
+  it('returns false for empty array', () => {
+    expect(isStreakAtRisk([])).toBe(false);
   });
 });

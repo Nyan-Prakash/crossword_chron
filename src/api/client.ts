@@ -5,11 +5,13 @@
  * PRD §9.1
  */
 import { z } from 'zod';
-import { useDeviceStore } from '@/stores/device.store';
+import { getDeviceId } from '@/lib/device';
 
-const BASE_URL = __DEV__
-  ? 'http://localhost:3000/v1'
-  : 'https://api.crosswordchronicles.com/v1';
+const BASE_URL =
+  process.env.EXPO_PUBLIC_API_URL ??
+  (__DEV__
+    ? 'http://localhost:3000/v1'
+    : 'https://api.crosswordchronicles.com/v1');
 
 export class ApiError extends Error {
   constructor(
@@ -26,7 +28,7 @@ async function request<T>(
   options: RequestInit = {},
   schema?: z.ZodType<T>
 ): Promise<T> {
-  const deviceId = useDeviceStore.getState().deviceId;
+  const deviceId = await getDeviceId();
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -34,7 +36,12 @@ async function request<T>(
     ...(options.headers as Record<string, string> | undefined),
   };
 
-  const response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
+  } catch {
+    throw new Error('Network error — please check your connection and try again.');
+  }
 
   if (!response.ok) {
     throw new ApiError(response.status, `API error ${response.status}: ${path}`);

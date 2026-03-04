@@ -4,7 +4,7 @@
  * Tests: Creates on first launch, reads on subsequent launches.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getOrCreateDeviceId, readDeviceId } from '../../src/lib/device';
+import { getOrCreateDeviceId, getDeviceId, readDeviceId } from '../../src/lib/device';
 
 // AsyncStorage is auto-mocked via jest-expo's setup
 describe('getOrCreateDeviceId', () => {
@@ -56,5 +56,30 @@ describe('readDeviceId', () => {
 
     const id = await readDeviceId();
     expect(id).toBe(testId);
+  });
+});
+
+describe('getDeviceId', () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+  });
+
+  it('returns null when no device ID has been set', async () => {
+    const id = await getDeviceId();
+    expect(id).toBeNull();
+  });
+
+  it('returns the stored device ID when set', async () => {
+    const testId = 'test-device-id-via-getDeviceId';
+    await AsyncStorage.setItem('device_id', testId);
+
+    const id = await getDeviceId();
+    expect(id).toBe(testId);
+  });
+
+  it('returns the UUID created by getOrCreateDeviceId', async () => {
+    const created = await getOrCreateDeviceId();
+    const read = await getDeviceId();
+    expect(read).toBe(created);
   });
 });
