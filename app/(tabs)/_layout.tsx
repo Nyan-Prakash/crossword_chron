@@ -13,7 +13,7 @@ export default function TabLayout() {
       screenOptions={{
         tabBarActiveTintColor: Colors.primary,
         tabBarInactiveTintColor: Colors.textMuted,
-        tabBarStyle: { borderTopColor: Colors.border },
+        tabBarStyle: { height: 60, borderTopColor: Colors.border },
         headerShown: false,
       }}
     >

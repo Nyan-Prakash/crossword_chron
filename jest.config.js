@@ -7,6 +7,7 @@ module.exports = {
     '^@react-native-async-storage/async-storage$':
       require.resolve('@react-native-async-storage/async-storage/jest/async-storage-mock'),
     '^uuid$': '<rootDir>/__mocks__/uuid.js',
+    '^expo-crypto$': '<rootDir>/__mocks__/expo-crypto.js',
   },
   testMatch: [
     '**/__tests__/**/*.test.ts',

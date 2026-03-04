@@ -5,7 +5,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 import { PuzzleWithProgressSchema, StreakDataSchema } from '@/api/schemas';
-import type { PuzzleWithProgress, StreakData } from '@/types/puzzle';
+import type { PuzzleWithProgress } from '@/types/puzzle';
+import type { StreakData } from '@/types/streak';
 
 export function useTodaysPuzzle() {
   return useQuery<PuzzleWithProgress>({

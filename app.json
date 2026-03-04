@@ -41,7 +41,10 @@
       [
         "expo-font",
         {
-          "fonts": []
+          "fonts": [
+            "./assets/fonts/PlayfairDisplay-Regular.ttf",
+            "./assets/fonts/PlayfairDisplay-Bold.ttf"
+          ]
         }
       ],
       "@sentry/react-native"

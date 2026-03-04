@@ -1,14 +1,21 @@
 /**
- * Root layout — initialises device ID and sets up global providers.
+ * Root layout — initialises device ID, loads fonts, holds splash screen,
+ * checks onboarding state, and sets up global providers.
  * expo-router entry point.
  *
  * PRD §3.1, §11.1
  */
 import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useFonts } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useDeviceStore } from '@/stores/device.store';
+
+// Prevent the splash screen from auto-hiding before we are ready.
+SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,10 +28,34 @@ const queryClient = new QueryClient({
 
 export default function RootLayout() {
   const initialise = useDeviceStore((s) => s.initialise);
+  const isInitialised = useDeviceStore((s) => s.isInitialised);
 
+  const [fontsLoaded, fontError] = useFonts({
+    'PlayfairDisplay-Regular': require('../assets/fonts/PlayfairDisplay-Regular.ttf'),
+    'PlayfairDisplay-Bold': require('../assets/fonts/PlayfairDisplay-Bold.ttf'),
+  });
+
+  // Step 1: Load device ID on mount
   useEffect(() => {
     void initialise();
   }, [initialise]);
+
+  // Step 2: Once device is ready AND fonts are done, check onboarding and hide splash
+  useEffect(() => {
+    if (!isInitialised || (!fontsLoaded && !fontError)) return;
+
+    const run = async () => {
+      const onboardingComplete = await AsyncStorage.getItem('onboarding_complete');
+      await SplashScreen.hideAsync();
+      if (onboardingComplete) {
+        router.replace('/(tabs)');
+      } else {
+        router.replace('/onboarding/welcome');
+      }
+    };
+
+    void run();
+  }, [isInitialised, fontsLoaded, fontError]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

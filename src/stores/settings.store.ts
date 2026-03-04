@@ -8,7 +8,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export type FontSize = 'small' | 'medium' | 'large' | 'xl';
+export type FontSize = 'sm' | 'md' | 'lg' | 'xl';
 
 interface SettingsState {
   fontSize: FontSize;
@@ -25,7 +25,7 @@ interface SettingsState {
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
-      fontSize: 'medium',
+      fontSize: 'md',
       highContrast: false,
       isDarkMode: false,
       notificationsEnabled: true,

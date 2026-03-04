@@ -4,16 +4,18 @@
  */
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Colors } from '@/constants/colors';
 import { Layout } from '@/constants/layout';
 
 export default function WelcomeScreen() {
-  const handleContinue = () => {
+  const handleContinue = async () => {
+    await AsyncStorage.setItem('onboarding_complete', 'true');
     router.replace('/(tabs)');
   };
 
   return (
-    <Pressable style={styles.container} onPress={handleContinue}>
+    <Pressable style={styles.container} onPress={() => { void handleContinue(); }}>
       <Text style={styles.title}>Crossword Chronicles</Text>
       <Text style={styles.subtitle}>A new themed puzzle every day.</Text>
       <View style={styles.cta}>

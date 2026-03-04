@@ -1,2 +1,5 @@
 // src/api/hooks — barrel export
-export * from './puzzles';
+export { useTodaysPuzzle, useStreakData } from './puzzles'; // legacy names kept for compatibility
+export * from './useTodayPuzzle';
+export * from './usePuzzleByDate';
+export * from './useStreak';

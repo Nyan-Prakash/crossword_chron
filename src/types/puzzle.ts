@@ -58,12 +58,6 @@ export interface PuzzleWithProgress {
   deviceProgress: DeviceProgress;
 }
 
-export interface StreakData {
-  currentStreak: number;
-  longestStreak: number;
-  completedDates: string[]; // 'YYYY-MM-DD'[]
-}
-
 export interface ValidationResult {
   isComplete: boolean;
   incorrectCells: string[]; // cell ids that are wrong

@@ -1,2 +1,3 @@
 // src/api/mutations — barrel export
-export * from './progress';
+export { useValidatePuzzle, useRegisterPushToken } from './progress'; // legacy compat
+export * from './useSaveProgress';
