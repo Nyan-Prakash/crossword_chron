@@ -9,6 +9,8 @@ import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Puzzle, PuzzleClue, ClueDirection } from '@/types/puzzle';
 import * as engine from '@/lib/crossword-engine';
+import { apiClient } from '@/api/client';
+import { CheckResultSchema, RevealResultSchema, ValidationResultSchema } from '@/api/schemas';
 
 // ─── Private helpers ──────────────────────────────────────────────────────────
 
@@ -43,6 +45,62 @@ function findClueById(puzzle: Puzzle, wordId: string): PuzzleClue | undefined {
   );
 }
 
+/**
+ * Returns true if every non-black cell has a userLetter entered.
+ */
+function isAllFilled(puzzle: Puzzle): boolean {
+  for (const row of puzzle.cells) {
+    for (const cell of row) {
+      if (cell.isBlack) continue;
+      if (cell.userLetter === '' && !cell.revealed) return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Validates the puzzle server-side and marks isComplete if all correct.
+ */
+async function validateServerSide(
+  puzzle: Puzzle,
+  set: (state: { isComplete: boolean }) => void,
+): Promise<void> {
+  const filledCells: Record<string, string> = {};
+  for (const row of puzzle.cells) {
+    for (const cell of row) {
+      if (!cell.isBlack && cell.userLetter !== '') {
+        filledCells[`${cell.row}-${cell.col}`] = cell.userLetter;
+      }
+    }
+  }
+
+  try {
+    const result = await apiClient.post<{ isComplete: boolean; incorrectCells: string[] }>(
+      `/puzzles/${puzzle.date}/validate`,
+      { filledCells },
+      ValidationResultSchema,
+    );
+    if (result.isComplete) {
+      set({ isComplete: true });
+    }
+  } catch {
+    // Network error — skip validation, user can retry
+  }
+}
+
+/**
+ * Returns true if this puzzle has answers available client-side (old puzzles).
+ * Active puzzles have letter='' on all cells.
+ */
+function hasClientAnswers(puzzle: Puzzle): boolean {
+  for (const row of puzzle.cells) {
+    for (const cell of row) {
+      if (!cell.isBlack && cell.letter !== '') return true;
+    }
+  }
+  return false;
+}
+
 function getFirstEmptyCellInWord(
   puzzle: Puzzle,
   clue: PuzzleClue
@@ -73,9 +131,9 @@ interface PuzzleState {
   selectCell: (row: number, col: number) => void;
   applyLetter: (letter: string) => void;
   backspace: () => void;
-  revealCell: () => void;
-  checkWord: () => void;
-  checkPuzzle: () => void;
+  revealCell: () => Promise<void>;
+  checkWord: () => Promise<void>;
+  checkPuzzle: () => Promise<void>;
 }
 
 export const usePuzzleStore = create<PuzzleState>((set, get) => ({
@@ -183,6 +241,11 @@ export const usePuzzleStore = create<PuzzleState>((set, get) => ({
       activeWordId: newWordId,
       isComplete: complete,
     });
+
+    // For active puzzles, check if all cells are filled and validate server-side
+    if (!complete && !hasClientAnswers(updatedPuzzle) && isAllFilled(updatedPuzzle)) {
+      void validateServerSide(updatedPuzzle, set);
+    }
   },
 
   backspace: () => {
@@ -225,30 +288,106 @@ export const usePuzzleStore = create<PuzzleState>((set, get) => ({
     });
   },
 
-  revealCell: () => {
+  revealCell: async () => {
     const { activePuzzle, selectedRow, selectedCol, activeDirection } = get();
     if (!activePuzzle || selectedRow < 0 || selectedCol < 0) return;
 
-    const updatedPuzzle = engine.revealCell(activePuzzle, selectedRow, selectedCol);
-    const complete = engine.isPuzzleComplete(updatedPuzzle);
-    const newWordId = deriveActiveWordId(updatedPuzzle, selectedRow, selectedCol, activeDirection);
+    const cell = activePuzzle.cells[selectedRow]?.[selectedCol];
+    if (!cell || cell.isBlack) return;
 
-    set({ activePuzzle: updatedPuzzle, activeWordId: newWordId, isComplete: complete });
+    if (hasClientAnswers(activePuzzle)) {
+      // Old puzzle — answers available client-side
+      const updatedPuzzle = engine.revealCell(activePuzzle, selectedRow, selectedCol);
+      const complete = engine.isPuzzleComplete(updatedPuzzle);
+      const newWordId = deriveActiveWordId(updatedPuzzle, selectedRow, selectedCol, activeDirection);
+      set({ activePuzzle: updatedPuzzle, activeWordId: newWordId, isComplete: complete });
+    } else {
+      // Active puzzle — fetch answer from server
+      const result = await apiClient.post<{ letter: string }>(
+        `/puzzles/${activePuzzle.date}/reveal-cell`,
+        { row: selectedRow, col: selectedCol },
+        RevealResultSchema,
+      );
+      let updatedPuzzle = engine.applyLetter(activePuzzle, selectedRow, selectedCol, result.letter);
+      // Mark as revealed
+      const updatedRow = [...updatedPuzzle.cells[selectedRow]];
+      updatedRow[selectedCol] = { ...updatedRow[selectedCol], revealed: true, isError: false };
+      const newCells = [...updatedPuzzle.cells];
+      newCells[selectedRow] = updatedRow;
+      updatedPuzzle = { ...updatedPuzzle, cells: newCells };
+
+      const newWordId = deriveActiveWordId(updatedPuzzle, selectedRow, selectedCol, activeDirection);
+
+      void AsyncStorage.setItem(
+        `progress:${updatedPuzzle.date}`,
+        JSON.stringify(extractFilledCells(updatedPuzzle)),
+      );
+
+      set({ activePuzzle: updatedPuzzle, activeWordId: newWordId });
+    }
   },
 
-  checkWord: () => {
+  checkWord: async () => {
     const { activePuzzle, activeWordId } = get();
     if (!activePuzzle || activeWordId === '') return;
 
-    const updatedPuzzle = engine.checkWord(activePuzzle, activeWordId);
-    set({ activePuzzle: updatedPuzzle });
+    if (hasClientAnswers(activePuzzle)) {
+      // Old puzzle — check client-side
+      const updatedPuzzle = engine.checkWord(activePuzzle, activeWordId);
+      set({ activePuzzle: updatedPuzzle });
+    } else {
+      // Active puzzle — ask server which cells are wrong
+      const filledCells = extractFilledCells(activePuzzle);
+      const result = await apiClient.post<{ incorrectCells: string[] }>(
+        `/puzzles/${activePuzzle.date}/check-word`,
+        { wordId: activeWordId, filledCells },
+        CheckResultSchema,
+      );
+
+      let updatedPuzzle = activePuzzle;
+      for (const cellId of result.incorrectCells) {
+        const cell = updatedPuzzle.cells.flat().find((c) => c.id === cellId);
+        if (cell) {
+          const row = [...updatedPuzzle.cells[cell.row]];
+          row[cell.col] = { ...row[cell.col], isError: true };
+          const newCells = [...updatedPuzzle.cells];
+          newCells[cell.row] = row;
+          updatedPuzzle = { ...updatedPuzzle, cells: newCells };
+        }
+      }
+      set({ activePuzzle: updatedPuzzle });
+    }
   },
 
-  checkPuzzle: () => {
+  checkPuzzle: async () => {
     const { activePuzzle } = get();
     if (!activePuzzle) return;
 
-    const updatedPuzzle = engine.checkPuzzle(activePuzzle);
-    set({ activePuzzle: updatedPuzzle });
+    if (hasClientAnswers(activePuzzle)) {
+      // Old puzzle — check client-side
+      const updatedPuzzle = engine.checkPuzzle(activePuzzle);
+      set({ activePuzzle: updatedPuzzle });
+    } else {
+      // Active puzzle — ask server which cells are wrong
+      const filledCells = extractFilledCells(activePuzzle);
+      const result = await apiClient.post<{ incorrectCells: string[] }>(
+        `/puzzles/${activePuzzle.date}/check-puzzle`,
+        { filledCells },
+        CheckResultSchema,
+      );
+
+      let updatedPuzzle = activePuzzle;
+      for (const cellId of result.incorrectCells) {
+        const cell = updatedPuzzle.cells.flat().find((c) => c.id === cellId);
+        if (cell) {
+          const row = [...updatedPuzzle.cells[cell.row]];
+          row[cell.col] = { ...row[cell.col], isError: true };
+          const newCells = [...updatedPuzzle.cells];
+          newCells[cell.row] = row;
+          updatedPuzzle = { ...updatedPuzzle, cells: newCells };
+        }
+      }
+      set({ activePuzzle: updatedPuzzle });
+    }
   },
 }));

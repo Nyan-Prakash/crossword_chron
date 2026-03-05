@@ -19,7 +19,7 @@ import {
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { usePuzzleStore } from '@/stores/puzzle.store';
-import { Colors } from '@/constants/colors';
+import { LightColors } from '@/theme/colors';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -53,12 +53,12 @@ const Key = React.memo(function Key({ label, onPress, width, isCorrect }: KeyPro
       accessibilityLabel={label}
       style={({ pressed }) => [
         styles.key,
-        { width, backgroundColor: isCorrect ? Colors.correct : Colors.surface },
+        { width, backgroundColor: isCorrect ? LightColors.keyCorrect : LightColors.keyDefault },
         pressed && styles.keyPressed,
       ]}
     >
       <Text
-        style={[styles.keyLabel, { color: isCorrect ? Colors.white : Colors.textPrimary }]}
+        style={[styles.keyLabel, { color: isCorrect ? LightColors.white : LightColors.textPrimary }]}
         allowFontScaling={false}
       >
         {label}
@@ -80,7 +80,7 @@ const BackspaceKey = React.memo(function BackspaceKey({ onPress, width }: Backsp
       accessibilityLabel="Backspace"
       style={({ pressed }) => [
         styles.key,
-        { width, backgroundColor: Colors.surface },
+        { width, backgroundColor: LightColors.keyDefault },
         pressed && styles.keyPressed,
       ]}
     >
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     gap: KEY_GAP,
-    backgroundColor: '#E4E7EB',
+    backgroundColor: LightColors.keyboardBg,
   },
   row: {
     flexDirection: 'row',
@@ -251,13 +251,9 @@ const styles = StyleSheet.create({
   },
   backspaceIcon: {
     fontSize: 20,
-    color: Colors.textPrimary,
+    color: LightColors.textPrimary,
   },
   surface: {
-    backgroundColor: Colors.surface,
+    backgroundColor: LightColors.keyDefault,
   },
 });
-
-// Re-export Colors.surface reference used in styles inline
-const { surface: _surface } = Colors;
-void _surface;

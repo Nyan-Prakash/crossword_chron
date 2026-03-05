@@ -11,7 +11,7 @@ import React, { forwardRef } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import ViewShot from 'react-native-view-shot';
-import { Colors } from '@/constants/colors';
+import { LightColors } from '@/theme/colors';
 import type { Puzzle } from '@/types/puzzle';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -63,7 +63,7 @@ function MiniGrid({ cells }: MiniGridProps): React.ReactElement {
           if (cell.isBlack) {
             bg = '#1A1A1A';
           } else if (cell.userLetter !== '') {
-            bg = Colors.white;
+            bg = LightColors.white;
           } else {
             bg = 'transparent';
           }
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   },
   wordmark: {
     alignSelf: 'flex-start',
-    color: Colors.white,
+    color: LightColors.white,
     fontSize: 24,
     fontFamily: 'PlayfairDisplay-Regular',
     letterSpacing: 0.5,
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     marginTop: 40,
   },
   themeName: {
-    color: Colors.white,
+    color: LightColors.white,
     fontSize: 64,
     fontFamily: 'PlayfairDisplay-Bold',
     textAlign: 'center',
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroStreakText: {
-    color: Colors.white,
+    color: LightColors.white,
     fontSize: 120,
     fontFamily: 'PlayfairDisplay-Bold',
     lineHeight: 130,
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 8,
   },
   heroCompleteText: {
-    color: Colors.white,
+    color: LightColors.white,
     fontSize: 80,
     fontFamily: 'PlayfairDisplay-Bold',
     textAlign: 'center',
@@ -270,14 +270,14 @@ const styles = StyleSheet.create({
     marginVertical: 32,
   },
   stats: {
-    color: Colors.white,
+    color: LightColors.white,
     fontSize: 28,
     textAlign: 'center',
     letterSpacing: 0.3,
     opacity: 0.92,
   },
   footer: {
-    color: Colors.white,
+    color: LightColors.white,
     fontSize: 20,
     textAlign: 'center',
     opacity: 0.65,

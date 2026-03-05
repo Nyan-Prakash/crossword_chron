@@ -19,6 +19,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Colors } from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
+import { AppText } from '@/components/ui/AppText';
+import { AppButton } from '@/components/ui/AppButton';
+import { spacing, PAGE_PADDING } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { CrosswordGrid } from '@/components/crossword/CrosswordGrid';
 import { CluePanel } from '@/components/crossword/CluePanel';
 import { CrosswordKeyboard } from '@/components/crossword/CrosswordKeyboard';
@@ -230,26 +234,28 @@ export default function PuzzleScreen() {
 
   if (isError && !data) {
     return (
-      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: C.surface }]}>
-        <Text style={[styles.errorTitle, { color: C.textPrimary }]}>Puzzle unavailable</Text>
-        <Text style={[styles.errorSub, { color: C.textMuted }]}>Check your connection and try again.</Text>
-        <Pressable
-          style={[styles.retryBtn, { backgroundColor: C.primary }]}
+      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: C.background }]}>
+        <AppText variant="h2" style={{ textAlign: 'center' }}>Puzzle unavailable</AppText>
+        <AppText variant="body" color="textSecondary" style={{ textAlign: 'center' }}>
+          Check your connection and try again.
+        </AppText>
+        <AppButton
+          label="Retry"
+          variant="primary"
           onPress={() => void refetch()}
-          accessibilityRole="button"
-          accessibilityLabel="Retry loading puzzle"
-        >
-          <Text style={styles.retryText}>Retry</Text>
-        </Pressable>
+          style={{ marginTop: spacing['2'], minWidth: 160 }}
+        />
       </View>
     );
   }
 
   if (isLoading || !activePuzzle) {
     return (
-      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: C.surface }]}>
+      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: C.background }]}>
         <ActivityIndicator size="large" color={C.primary} />
-        <Text style={[styles.loadingText, { color: C.textMuted }]}>Loading puzzle…</Text>
+        <AppText variant="body" color="textSecondary" style={{ marginTop: spacing['3'] }}>
+          Loading puzzle…
+        </AppText>
       </View>
     );
   }
@@ -274,9 +280,9 @@ export default function PuzzleScreen() {
   const milestoneConfig = milestone ? MILESTONE_CONFIG[milestone] : null;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: C.white }]}>
+    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: C.surface }]}>
       {/* Header */}
-      <View style={[styles.header, { backgroundColor: C.white, borderBottomColor: C.border }]}>
+      <View style={[styles.header, { backgroundColor: C.surface, borderBottomColor: C.borderLight }]}>
         <Pressable
           style={styles.backBtn}
           onPress={() => router.back()}
@@ -284,18 +290,18 @@ export default function PuzzleScreen() {
           accessibilityLabel="Go back"
           hitSlop={8}
         >
-          <Text style={[styles.backIcon, { color: C.primary }]}>←</Text>
+          <AppText variant="h2" color="primary">←</AppText>
         </Pressable>
-        <Text style={[styles.headerTheme, { color: C.textPrimary }]} numberOfLines={1}>
+        <AppText variant="h3" style={{ flex: 1, textAlign: 'center', marginHorizontal: 4 }} numberOfLines={1}>
           {activePuzzle.theme}
-        </Text>
+        </AppText>
         <Pressable
           style={styles.hintBtn}
           onPress={handleHints}
           accessibilityRole="button"
           accessibilityLabel="Open hints menu — hints are free and unlimited"
         >
-          <Text style={[styles.hintText, { color: C.primary }]}>Hint</Text>
+          <AppText variant="body" color="primary" style={{ fontWeight: '600' }}>Hint</AppText>
         </Pressable>
       </View>
 
@@ -309,7 +315,7 @@ export default function PuzzleScreen() {
       />
 
       {/* Crossword grid */}
-      <View style={[styles.gridContainer, { height: Math.max(gridHeight, 200), backgroundColor: C.white }]}>
+      <View style={[styles.gridContainer, { height: Math.max(gridHeight, 200), backgroundColor: C.surface }]}>
         <CrosswordGrid puzzle={activePuzzle} onCellPress={handleCellPress} />
       </View>
 
@@ -337,15 +343,15 @@ export default function PuzzleScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.surface,
   },
   center: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.surface,
-    gap: 12,
-    paddingHorizontal: 32,
+    gap: spacing['3'],
+    paddingHorizontal: PAGE_PADDING,
   },
   header: {
     height: 52,
@@ -362,29 +368,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backIcon: {
-    fontSize: 22,
-    color: Colors.primary,
-  },
-  headerTheme: {
-    flex: 1,
-    fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 17,
-    color: Colors.textPrimary,
-    textAlign: 'center',
-    marginHorizontal: 4,
-  },
   hintBtn: {
     minWidth: 48,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
-  },
-  hintText: {
-    fontSize: 16,
-    color: Colors.primary,
-    fontWeight: '600',
   },
   banner: {
     width: '100%',
@@ -394,36 +383,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.white,
-  },
-  errorTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    textAlign: 'center',
-  },
-  errorSub: {
-    fontSize: 15,
-    color: Colors.textMuted,
-    textAlign: 'center',
-  },
-  retryBtn: {
-    marginTop: 8,
-    backgroundColor: Colors.primary,
-    borderRadius: 12,
-    paddingHorizontal: 32,
-    paddingVertical: 14,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  retryText: {
-    color: Colors.white,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  loadingText: {
-    marginTop: 12,
-    color: Colors.textMuted,
-    fontSize: 15,
   },
 });

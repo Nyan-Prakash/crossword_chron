@@ -1,11 +1,18 @@
 /**
- * Home Tab — Today's puzzle card, streak widget, stats row, tomorrow teaser.
+ * Home Tab — Today's puzzle hero, streak widget, quick stats, tomorrow teaser.
+ *
+ * Design: "Sunday newspaper + cozy modern"
+ * - Theme artwork hero with tasteful overlay
+ * - Big theme title + description
+ * - Big "Play Today" CTA (52pt height)
+ * - Streak badge prominent
+ * - Ad-screenshot worthy layout
+ *
  * PRD §4.2
  */
 import React from 'react';
 import {
   View,
-  Text,
   ScrollView,
   Pressable,
   StyleSheet,
@@ -13,20 +20,28 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Colors } from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
+import { AppText } from '@/components/ui/AppText';
+import { AppButton } from '@/components/ui/AppButton';
+import { AppCard } from '@/components/ui/AppCard';
+import { Badge } from '@/components/ui/Badge';
+import { Divider } from '@/components/ui/Divider';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useTodayPuzzle } from '@/api/hooks/useTodayPuzzle';
 import { useStreakStore } from '@/stores/streak.store';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
+import { spacing, PAGE_PADDING } from '@/theme/spacing';
+import { shadows } from '@/theme/shadows';
+import { radius } from '@/theme/radius';
 import { z } from 'zod';
 
 // ─── Tomorrow teaser schema ───────────────────────────────────────────────────
 
 const UpcomingSchema = z.object({
-  puzzles: z.array(
+  upcoming: z.array(
     z.object({
       date: z.string(),
       theme: z.string(),
@@ -47,24 +62,19 @@ function useUpcoming() {
 type PuzzleStatus = 'not_started' | 'in_progress' | 'completed';
 
 function StatusBadge({ status }: { status: PuzzleStatus }) {
-  const label =
-    status === 'completed'
-      ? '✓ Completed'
-      : status === 'in_progress'
-        ? '✎ In Progress'
-        : '○ Not Started';
-  const bg =
-    status === 'completed'
-      ? Colors.correct
-      : status === 'in_progress'
-        ? Colors.primary
-        : Colors.border;
+  const variant = status === 'completed'
+    ? 'success' as const
+    : status === 'in_progress'
+      ? 'info' as const
+      : 'neutral' as const;
 
-  return (
-    <View style={[styles.badge, { backgroundColor: bg }]}>
-      <Text style={styles.badgeText}>{label}</Text>
-    </View>
-  );
+  const label = status === 'completed'
+    ? '✓ Completed'
+    : status === 'in_progress'
+      ? '✎ In Progress'
+      : 'New Puzzle';
+
+  return <Badge label={label} variant={variant} />;
 }
 
 // ─── Stat item ────────────────────────────────────────────────────────────────
@@ -73,8 +83,10 @@ function StatItem({ value, label }: { value: number; label: string }) {
   const C = useColors();
   return (
     <View style={styles.statItem}>
-      <Text style={[styles.statValue, { color: C.textPrimary }]}>{value}</Text>
-      <Text style={[styles.statLabel, { color: C.textMuted }]}>{label}</Text>
+      <AppText variant="h1" style={{ color: C.textPrimary }}>{value}</AppText>
+      <AppText variant="caption" color="textSecondary" align="center" style={{ marginTop: 2 }}>
+        {label}
+      </AppText>
     </View>
   );
 }
@@ -102,7 +114,7 @@ export default function HomeScreen() {
       ? 'in_progress'
       : 'not_started';
 
-  const tomorrowTheme = upcoming?.puzzles?.[1]?.theme ?? null;
+  const tomorrowTheme = upcoming?.upcoming?.[0]?.theme ?? null;
 
   const handleCTA = () => {
     if (!puzzle) return;
@@ -116,93 +128,163 @@ export default function HomeScreen() {
   const ctaLabel =
     status === 'completed' ? 'Share Result' : 'Play Today\'s Puzzle';
 
+  const heroHeight = Math.min(width * 0.6, 280);
+
   return (
     <ScrollView
-      style={[styles.container, { paddingTop: insets.top, backgroundColor: C.surface }]}
+      style={[styles.container, { paddingTop: insets.top, backgroundColor: C.background }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
       <View style={styles.header}>
-        <Text style={[styles.wordmark, { color: C.textPrimary }]}>Crossword{'\n'}Chronicles</Text>
+        <View>
+          <AppText variant="title" style={{ color: C.textPrimary }}>
+            Crossword{'\n'}Chronicles
+          </AppText>
+        </View>
         {isOffline && (
-          <View style={[styles.offlineBadge, { backgroundColor: C.textMuted }]}>
-            <Text style={styles.offlineText}>Offline</Text>
-          </View>
+          <Badge label="Offline" variant="neutral" />
         )}
       </View>
 
-      {/* Today's puzzle card */}
+      {/* Today's puzzle — Hero card */}
       {isLoading ? (
-        <View style={[styles.card, { backgroundColor: C.white, borderColor: C.border }]}>
-          <Skeleton width={width - 48} height={200} borderRadius={12} />
-          <Skeleton width="70%" height={24} style={{ marginTop: 16 }} />
-          <Skeleton width="90%" height={16} style={{ marginTop: 8 }} />
-        </View>
+        <AppCard noPadding>
+          <Skeleton width={width - PAGE_PADDING * 2} height={heroHeight} borderRadius={0} />
+          <View style={styles.cardBody}>
+            <Skeleton width="60%" height={20} style={{ marginTop: spacing['4'] }} />
+            <Skeleton width="85%" height={16} style={{ marginTop: spacing['2'] }} />
+            <Skeleton width="100%" height={52} borderRadius={radius.lg} style={{ marginTop: spacing['4'] }} />
+          </View>
+        </AppCard>
       ) : puzzle ? (
-        <View style={[styles.card, { backgroundColor: C.white, borderColor: C.border }]}>
-          <Image
-            source={{ uri: puzzle.themeArtUrl }}
-            style={styles.artwork}
-            contentFit="cover"
-            transition={300}
-            accessibilityIgnoresInvertColors
-          />
+        <AppCard noPadding style={shadows.md}>
+          {/* Hero image with gradient overlay */}
+          <View style={{ height: heroHeight }}>
+            <Image
+              source={{ uri: puzzle.themeArtUrl }}
+              style={StyleSheet.absoluteFillObject}
+              contentFit="cover"
+              transition={300}
+              accessibilityIgnoresInvertColors
+            />
+            <LinearGradient
+              colors={['transparent', 'rgba(0,0,0,0.45)']}
+              style={StyleSheet.absoluteFillObject}
+              locations={[0.3, 1]}
+            />
+            {/* Streak badge floats top-right on the hero */}
+            {currentStreak > 0 && (
+              <View style={styles.heroStreakBadge}>
+                <AppText variant="caption" style={styles.heroStreakText}>
+                  🔥 Day {currentStreak}
+                </AppText>
+              </View>
+            )}
+          </View>
+
+          {/* Card body */}
           <View style={styles.cardBody}>
             <StatusBadge status={status} />
-            <Text style={[styles.themeName, { color: C.textPrimary }]}>{puzzle.theme}</Text>
-            <Text style={[styles.themeDesc, { color: C.textMuted }]} numberOfLines={2}>
-              {puzzle.themeDescription}
-            </Text>
-            <Pressable
-              style={[styles.ctaButton, { backgroundColor: C.primary }]}
-              onPress={handleCTA}
-              accessibilityRole="button"
-              accessibilityLabel={ctaLabel}
+
+            <AppText variant="h1" style={{ marginTop: spacing['2'] }}>
+              {puzzle.theme}
+            </AppText>
+
+            <AppText
+              variant="body"
+              color="textSecondary"
+              numberOfLines={2}
+              style={{ marginTop: spacing['1'] }}
             >
-              <Text style={styles.ctaText}>{ctaLabel}</Text>
-            </Pressable>
+              {puzzle.themeDescription}
+            </AppText>
+
+            <AppButton
+              label={ctaLabel}
+              variant="primary"
+              fullWidth
+              height={52}
+              onPress={handleCTA}
+              style={{ marginTop: spacing['4'] }}
+            />
+
+            {status === 'in_progress' && (
+              <AppButton
+                label="Continue Puzzle"
+                variant="ghost"
+                fullWidth
+                height={48}
+                onPress={() => puzzle && router.push(`/puzzle/${puzzle.date}`)}
+                style={{ marginTop: spacing['1'] }}
+              />
+            )}
           </View>
-        </View>
+        </AppCard>
       ) : (
-        <View style={[styles.card, styles.errorCard, { backgroundColor: C.white, borderColor: C.border }]}>
-          <Text style={[styles.errorText, { color: C.textMuted }]}>Could not load today's puzzle.</Text>
-        </View>
+        <AppCard style={{ alignItems: 'center', justifyContent: 'center', minHeight: 120 }}>
+          <AppText variant="body" color="textSecondary" align="center">
+            Could not load today's puzzle.
+          </AppText>
+        </AppCard>
       )}
 
       {/* Streak widget */}
-      <View style={[styles.streakWidget, { backgroundColor: C.streakLight }]}>
-        <Text style={styles.flameIcon}>🔥</Text>
+      <View style={[styles.streakWidget, { backgroundColor: C.streakBg, borderColor: C.streakBorder }]}>
+        <AppText style={styles.flameEmoji}>🔥</AppText>
         <View style={styles.streakTextBlock}>
           {currentStreak > 0 ? (
             <>
-              <Text style={[styles.streakNumber, { color: C.streak }]}>{currentStreak}</Text>
-              <Text style={[styles.streakLabel, { color: C.streak }]}>
+              <AppText variant="streakHero" style={{ color: C.streakText }}>
+                {currentStreak}
+              </AppText>
+              <AppText variant="bodyLg" style={{ color: C.streakText, fontWeight: '600' }}>
                 {currentStreak === 1 ? 'day streak' : 'day streak'}
-              </Text>
+              </AppText>
             </>
           ) : (
-            <Text style={[styles.streakZeroText, { color: C.streak }]}>Start your streak today!</Text>
+            <AppText variant="bodyLg" style={{ color: C.streakText, fontWeight: '600' }}>
+              Start your streak today!
+            </AppText>
           )}
         </View>
       </View>
 
       {/* Stats row */}
-      <View style={[styles.statsRow, { backgroundColor: C.white, borderColor: C.border }]}>
-        <StatItem value={completedDates.length} label="Puzzles Solved" />
-        <View style={[styles.statDivider, { backgroundColor: C.border }]} />
-        <StatItem value={longestStreak} label="Best Streak" />
-        <View style={[styles.statDivider, { backgroundColor: C.border }]} />
-        <StatItem value={completedDates.length} label="Days Played" />
-      </View>
+      <AppCard>
+        <View style={styles.statsRow}>
+          <StatItem value={completedDates.length} label="Solved" />
+          <View style={[styles.statDivider, { backgroundColor: C.borderLight }]} />
+          <StatItem value={longestStreak} label="Best Streak" />
+          <View style={[styles.statDivider, { backgroundColor: C.borderLight }]} />
+          <StatItem value={completedDates.length} label="Days Played" />
+        </View>
+      </AppCard>
 
       {/* Tomorrow teaser */}
       {tomorrowTheme ? (
-        <View style={[styles.teaserCard, { backgroundColor: C.white, borderColor: C.border }]}>
-          <Text style={[styles.teaserLabel, { color: C.textMuted }]}>TOMORROW</Text>
-          <Text style={[styles.teaserTheme, { color: C.textPrimary }]}>{tomorrowTheme}</Text>
-        </View>
+        <AppCard>
+          <View style={styles.teaserRow}>
+            <AppText variant="overline" style={{ letterSpacing: 1.5 }}>TOMORROW</AppText>
+            <AppText variant="h3" style={{ flex: 1, marginLeft: spacing['3'] }}>
+              {tomorrowTheme}
+            </AppText>
+          </View>
+        </AppCard>
       ) : null}
+
+      {/* Archive link */}
+      <Pressable
+        style={styles.archiveLink}
+        onPress={() => router.push('/(tabs)/archive')}
+        accessibilityRole="button"
+        accessibilityLabel="View all puzzles in the archive"
+      >
+        <AppText variant="body" color="primary" style={{ fontWeight: '600' }}>
+          View All Puzzles →
+        </AppText>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -210,191 +292,75 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.surface,
   },
   content: {
-    paddingHorizontal: 24,
-    paddingBottom: 32,
-    gap: 16,
+    paddingHorizontal: PAGE_PADDING,
+    paddingBottom: spacing['10'],
+    gap: spacing['4'],
   },
   header: {
-    paddingTop: 16,
+    paddingTop: spacing['4'],
+    paddingBottom: spacing['2'],
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
   },
-  wordmark: {
-    fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 28,
-    color: Colors.textPrimary,
-    lineHeight: 32,
+  heroStreakBadge: {
+    position: 'absolute',
+    top: spacing['3'],
+    right: spacing['3'],
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    borderRadius: radius.md,
+    paddingHorizontal: spacing['3'],
+    paddingVertical: spacing['1'],
   },
-  offlineBadge: {
-    backgroundColor: Colors.textMuted,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    marginTop: 4,
-  },
-  offlineText: {
-    color: Colors.white,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  card: {
-    backgroundColor: Colors.white,
-    borderRadius: 16,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: Colors.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  artwork: {
-    width: '100%',
-    height: 200,
-  },
-  cardBody: {
-    padding: 16,
-    gap: 8,
-  },
-  badge: {
-    alignSelf: 'flex-start',
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  badgeText: {
-    color: Colors.white,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  themeName: {
-    fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 22,
-    color: Colors.textPrimary,
-    marginTop: 2,
-  },
-  themeDesc: {
-    fontSize: 15,
-    color: Colors.textMuted,
-    lineHeight: 20,
-  },
-  ctaButton: {
-    marginTop: 8,
-    backgroundColor: Colors.primary,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-    minHeight: 48,
-    justifyContent: 'center',
-  },
-  ctaText: {
-    color: Colors.white,
-    fontSize: 16,
+  heroStreakText: {
+    color: '#FFFFFF',
     fontWeight: '700',
   },
-  errorCard: {
-    padding: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 120,
-  },
-  errorText: {
-    color: Colors.textMuted,
-    fontSize: 15,
-    textAlign: 'center',
+  cardBody: {
+    padding: spacing['5'],
+    gap: spacing['1'],
   },
   streakWidget: {
-    backgroundColor: Colors.streakLight,
-    borderRadius: 16,
-    padding: 20,
+    borderRadius: radius.xl,
+    padding: spacing['5'],
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
+    gap: spacing['4'],
     borderWidth: 1,
-    borderColor: '#F5E4A3',
   },
-  flameIcon: {
+  flameEmoji: {
     fontSize: 40,
   },
   streakTextBlock: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: 6,
+    gap: spacing['2'],
     flexWrap: 'wrap',
   },
-  streakNumber: {
-    fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 52,
-    color: Colors.streak,
-    lineHeight: 56,
-  },
-  streakLabel: {
-    fontSize: 18,
-    color: Colors.streak,
-    fontWeight: '600',
-  },
-  streakZeroText: {
-    fontSize: 16,
-    color: Colors.streak,
-    fontWeight: '600',
-    flex: 1,
-  },
   statsRow: {
-    backgroundColor: Colors.white,
-    borderRadius: 16,
-    padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   statItem: {
     alignItems: 'center',
     flex: 1,
   },
-  statValue: {
-    fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 26,
-    color: Colors.textPrimary,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    marginTop: 2,
-  },
   statDivider: {
     width: 1,
     height: 36,
-    backgroundColor: Colors.border,
   },
-  teaserCard: {
-    backgroundColor: Colors.white,
-    borderRadius: 16,
-    padding: 16,
+  teaserRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
-  teaserLabel: {
-    fontSize: 11,
-    letterSpacing: 1.5,
-    color: Colors.textMuted,
-    fontWeight: '600',
-  },
-  teaserTheme: {
-    fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 16,
-    color: Colors.textPrimary,
-    flex: 1,
+  archiveLink: {
+    alignItems: 'center',
+    paddingVertical: spacing['3'],
+    minHeight: 48,
+    justifyContent: 'center',
   },
 });

@@ -24,7 +24,7 @@ import Animated, {
 import { CrosswordCell } from './CrosswordCell';
 import { usePuzzleStore } from '@/stores/puzzle.store';
 import { useSettingsStore } from '@/stores/settings.store';
-import { Colors } from '@/constants/colors';
+import { LightColors } from '@/theme/colors';
 import { Layout } from '@/constants/layout';
 import type { Puzzle } from '@/types/puzzle';
 
@@ -161,7 +161,7 @@ export const CrosswordGrid = React.memo(CrosswordGridBase);
 const styles = StyleSheet.create({
   grid: {
     borderWidth: 1,
-    borderColor: Colors.blackCell,
+    borderColor: LightColors.blackCell,
     alignSelf: 'center',
     overflow: 'hidden',
   },

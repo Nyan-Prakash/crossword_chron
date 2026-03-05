@@ -5,7 +5,6 @@
 import React, { useMemo } from 'react';
 import {
   View,
-  Text,
   ScrollView,
   Pressable,
   StyleSheet,
@@ -14,10 +13,15 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { format, subDays, parseISO } from 'date-fns';
-import { Colors } from '@/constants/colors';
-import { useStreakStore } from '@/stores/streak.store';
 import { useColors } from '@/hooks/useColors';
+import { AppText } from '@/components/ui/AppText';
+import { AppCard } from '@/components/ui/AppCard';
+import { Badge } from '@/components/ui/Badge';
+import { Divider } from '@/components/ui/Divider';
+import { useStreakStore } from '@/stores/streak.store';
 import { getStreakMessage, getMilestone } from '@/lib/streak-utils';
+import { spacing, PAGE_PADDING } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import type { MilestoneType } from '@/types/streak';
 
 // ─── Milestone badge config ───────────────────────────────────────────────────
@@ -47,6 +51,7 @@ const HeatmapCell = React.memo(function HeatmapCell({
   isToday,
   cellSize,
 }: HeatmapCellProps) {
+  const C = useColors();
   return (
     <Pressable
       onPress={() => router.push(`/puzzle/${date}`)}
@@ -55,12 +60,10 @@ const HeatmapCell = React.memo(function HeatmapCell({
         {
           width: cellSize,
           height: cellSize,
-          backgroundColor: isCompleted
-            ? Colors.primary
-            : Colors.border,
+          backgroundColor: isCompleted ? C.primary : C.borderLight,
           borderWidth: isToday ? 2 : 0,
-          borderColor: isToday ? Colors.streak : 'transparent',
-          opacity: isCompleted ? 1 : 0.45,
+          borderColor: isToday ? C.streakText : 'transparent',
+          opacity: isCompleted ? 1 : 0.5,
         },
       ]}
       accessibilityLabel={`${date}${isCompleted ? ', completed' : ''}`}
@@ -86,13 +89,13 @@ function RecentRow({ date }: RecentRowProps) {
 
   return (
     <Pressable
-      style={[styles.recentRow, { borderBottomColor: C.border }]}
+      style={[styles.recentRow, { borderBottomColor: C.borderLight }]}
       onPress={() => router.push(`/puzzle/${date}`)}
       accessibilityRole="button"
       accessibilityLabel={`Open puzzle for ${label}`}
     >
-      <Text style={[styles.recentDate, { color: C.textPrimary }]}>{label}</Text>
-      <Text style={[styles.recentArrow, { color: C.textMuted }]}>›</Text>
+      <AppText variant="body">{label}</AppText>
+      <AppText variant="body" color="textSecondary">›</AppText>
     </Pressable>
   );
 }
@@ -112,7 +115,7 @@ export default function StreakScreen() {
   const milestone = getMilestone(currentStreak);
   const totalSolved = completedDates.length;
 
-  // Build 90-day heatmap data (7 cols × 13 rows = 91 days, show 90)
+  // Build 90-day heatmap data
   const HEATMAP_DAYS = 90;
   const COLS = 7;
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -125,7 +128,7 @@ export default function StreakScreen() {
   }, []);
 
   const GAP = 4;
-  const cellSize = Math.floor((width - 32 - GAP * (COLS - 1)) / COLS);
+  const cellSize = Math.floor((width - PAGE_PADDING * 2 - spacing['10'] - GAP * (COLS - 1)) / COLS);
 
   // Last 7 completions
   const recentSeven = useMemo(
@@ -137,58 +140,74 @@ export default function StreakScreen() {
 
   return (
     <ScrollView
-      style={[styles.container, { paddingTop: insets.top, backgroundColor: C.surface }]}
+      style={[styles.container, { paddingTop: insets.top, backgroundColor: C.background }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
       {/* Hero */}
       <View style={styles.hero}>
-        <Text style={styles.flameIcon}>🔥</Text>
+        <AppText style={styles.flameEmoji}>🔥</AppText>
         {currentStreak > 0 ? (
           <>
-            <Text style={[styles.streakNumber, { color: C.streak }]}>{currentStreak}</Text>
-            <Text style={[styles.streakUnit, { color: C.streak }]}>
+            <AppText variant="streakHero" style={{ color: C.streakText }}>
+              {currentStreak}
+            </AppText>
+            <AppText variant="bodyLg" style={{ color: C.streakText, fontWeight: '600', fontSize: 20 }}>
               {currentStreak === 1 ? 'day' : 'days'} in a row
-            </Text>
+            </AppText>
           </>
         ) : (
-          <Text style={[styles.emptyHero, { color: C.textMuted }]}>Play today to start your streak!</Text>
+          <AppText variant="h2" color="textSecondary" align="center" style={{ marginTop: spacing['2'] }}>
+            Play today to start your streak!
+          </AppText>
         )}
         {milestone ? (
-          <View style={[styles.milestoneBadge, { backgroundColor: C.streakLight }]}>
-            <Text style={[styles.milestoneText, { color: C.streak }]}>{MILESTONE_LABELS[milestone]}</Text>
-          </View>
+          <Badge
+            label={MILESTONE_LABELS[milestone]}
+            variant="streak"
+            style={{ marginTop: spacing['2'] }}
+          />
         ) : null}
-        <Text style={[styles.streakMessage, { color: C.textMuted }]}>{streakMessage}</Text>
+        <AppText variant="body" color="textSecondary" align="center" style={{ marginTop: spacing['2'], paddingHorizontal: spacing['6'] }}>
+          {streakMessage}
+        </AppText>
       </View>
 
       {/* Stats row */}
-      <View style={[styles.statsRow, { backgroundColor: C.white, borderColor: C.border }]}>
-        <View style={styles.statItem}>
-          <Text style={[styles.statValue, { color: C.textPrimary }]}>{currentStreak}</Text>
-          <Text style={[styles.statLabel, { color: C.textMuted }]}>Current{'\n'}Streak</Text>
+      <AppCard>
+        <View style={styles.statsRow}>
+          <View style={styles.statItem}>
+            <AppText variant="h1">{currentStreak}</AppText>
+            <AppText variant="caption" color="textSecondary" align="center" style={{ marginTop: spacing['1'] }}>
+              Current{'\n'}Streak
+            </AppText>
+          </View>
+          <View style={[styles.statDivider, { backgroundColor: C.borderLight }]} />
+          <View style={styles.statItem}>
+            <AppText variant="h1">{longestStreak}</AppText>
+            <AppText variant="caption" color="textSecondary" align="center" style={{ marginTop: spacing['1'] }}>
+              Longest{'\n'}Streak
+            </AppText>
+          </View>
+          <View style={[styles.statDivider, { backgroundColor: C.borderLight }]} />
+          <View style={styles.statItem}>
+            <AppText variant="h1">{totalSolved}</AppText>
+            <AppText variant="caption" color="textSecondary" align="center" style={{ marginTop: spacing['1'] }}>
+              Total{'\n'}Solved
+            </AppText>
+          </View>
         </View>
-        <View style={[styles.statDivider, { backgroundColor: C.border }]} />
-        <View style={styles.statItem}>
-          <Text style={[styles.statValue, { color: C.textPrimary }]}>{longestStreak}</Text>
-          <Text style={[styles.statLabel, { color: C.textMuted }]}>Longest{'\n'}Streak</Text>
-        </View>
-        <View style={[styles.statDivider, { backgroundColor: C.border }]} />
-        <View style={styles.statItem}>
-          <Text style={[styles.statValue, { color: C.textPrimary }]}>{totalSolved}</Text>
-          <Text style={[styles.statLabel, { color: C.textMuted }]}>Total{'\n'}Solved</Text>
-        </View>
-      </View>
+      </AppCard>
 
       {/* 90-day heatmap */}
-      <View style={[styles.section, { backgroundColor: C.white, borderColor: C.border }]}>
-        <Text style={[styles.sectionTitle, { color: C.textPrimary }]}>Last 90 Days</Text>
+      <AppCard>
+        <AppText variant="h3">Last 90 Days</AppText>
         {isEmpty ? (
-          <Text style={[styles.emptyState, { color: C.textMuted }]}>
+          <AppText variant="body" color="textSecondary" align="center" style={{ paddingVertical: spacing['4'] }}>
             Your completed puzzles will appear here.
-          </Text>
+          </AppText>
         ) : (
-          <View style={styles.heatmapGrid}>
+          <View style={[styles.heatmapGrid, { marginTop: spacing['3'] }]}>
             {heatmapDates.map((d) => (
               <HeatmapCell
                 key={d}
@@ -200,25 +219,28 @@ export default function StreakScreen() {
             ))}
           </View>
         )}
-        <View style={styles.heatmapLegend}>
-          <View style={[styles.legendDot, { backgroundColor: C.border }]} />
-          <Text style={[styles.legendText, { color: C.textMuted }]}>Not played</Text>
-          <View style={[styles.legendDot, { backgroundColor: C.primary }]} />
-          <Text style={[styles.legendText, { color: C.textMuted }]}>Completed</Text>
+        <View style={[styles.heatmapLegend, { marginTop: spacing['3'] }]}>
+          <View style={[styles.legendDot, { backgroundColor: C.borderLight }]} />
+          <AppText variant="caption" color="textSecondary">Not played</AppText>
+          <View style={[styles.legendDot, { backgroundColor: C.primary, marginLeft: spacing['3'] }]} />
+          <AppText variant="caption" color="textSecondary">Completed</AppText>
         </View>
-      </View>
+      </AppCard>
 
       {/* Recent completions */}
-      <View style={[styles.section, { backgroundColor: C.white, borderColor: C.border }]}>
-        <Text style={[styles.sectionTitle, { color: C.textPrimary }]}>Recent Completions</Text>
+      <AppCard>
+        <AppText variant="h3">Recent Completions</AppText>
         {recentSeven.length === 0 ? (
-          <Text style={[styles.emptyState, { color: C.textMuted }]}>
+          <AppText variant="body" color="textSecondary" align="center" style={{ paddingVertical: spacing['4'] }}>
             Play your first puzzle to start your streak!
-          </Text>
+          </AppText>
         ) : (
-          recentSeven.map((d) => <RecentRow key={d} date={d} />)
+          <>
+            <Divider spacing={spacing['2']} />
+            {recentSeven.map((d) => <RecentRow key={d} date={d} />)}
+          </>
         )}
-      </View>
+      </AppCard>
     </ScrollView>
   );
 }
@@ -226,103 +248,32 @@ export default function StreakScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.surface,
   },
   content: {
-    paddingHorizontal: 16,
-    paddingBottom: 40,
-    gap: 16,
+    paddingHorizontal: PAGE_PADDING,
+    paddingBottom: spacing['10'],
+    gap: spacing['4'],
   },
   hero: {
     alignItems: 'center',
-    paddingVertical: 32,
-    gap: 4,
+    paddingVertical: spacing['8'],
+    gap: spacing['1'],
   },
-  flameIcon: {
+  flameEmoji: {
     fontSize: 48,
   },
-  streakNumber: {
-    fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 80,
-    color: Colors.streak,
-    lineHeight: 88,
-  },
-  streakUnit: {
-    fontSize: 20,
-    color: Colors.streak,
-    fontWeight: '600',
-  },
-  emptyHero: {
-    fontSize: 20,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    marginTop: 8,
-  },
-  milestoneBadge: {
-    marginTop: 8,
-    backgroundColor: Colors.streakLight,
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: '#F5E4A3',
-  },
-  milestoneText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.streak,
-  },
-  streakMessage: {
-    fontSize: 15,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    paddingHorizontal: 24,
-    marginTop: 8,
-    lineHeight: 21,
-  },
   statsRow: {
-    backgroundColor: Colors.white,
-    borderRadius: 16,
-    padding: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   statItem: {
     alignItems: 'center',
     flex: 1,
   },
-  statValue: {
-    fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 32,
-    color: Colors.textPrimary,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    marginTop: 4,
-    lineHeight: 16,
-  },
   statDivider: {
     width: 1,
-    height: 48,
-    backgroundColor: Colors.border,
-  },
-  section: {
-    backgroundColor: Colors.white,
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    gap: 12,
-  },
-  sectionTitle: {
-    fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 18,
-    color: Colors.textPrimary,
+    height: spacing['12'],
   },
   heatmapGrid: {
     flexDirection: 'row',
@@ -335,39 +286,19 @@ const styles = StyleSheet.create({
   heatmapLegend: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: spacing['2'],
   },
   legendDot: {
     width: 12,
     height: 12,
     borderRadius: 2,
   },
-  legendText: {
-    fontSize: 12,
-    color: Colors.textMuted,
-    marginRight: 10,
-  },
   recentRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    justifyContent: 'space-between',
+    paddingVertical: spacing['3'],
+    borderBottomWidth: StyleSheet.hairlineWidth,
     minHeight: 48,
-  },
-  recentDate: {
-    flex: 1,
-    fontSize: 15,
-    color: Colors.textPrimary,
-  },
-  recentArrow: {
-    fontSize: 20,
-    color: Colors.textMuted,
-  },
-  emptyState: {
-    fontSize: 15,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    paddingVertical: 16,
   },
 });

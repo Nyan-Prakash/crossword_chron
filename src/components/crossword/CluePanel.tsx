@@ -25,7 +25,7 @@ import BottomSheet, {
 } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
 import { usePuzzleStore } from '@/stores/puzzle.store';
-import { Colors } from '@/constants/colors';
+import { LightColors } from '@/theme/colors';
 import { useColors } from '@/hooks/useColors';
 import { Layout } from '@/constants/layout';
 import type { PuzzleClue } from '@/types/puzzle';
@@ -268,10 +268,10 @@ const styles = StyleSheet.create({
     height: Layout.CLUE_PANEL_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.white,
+    backgroundColor: LightColors.white,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: Colors.border,
+    borderColor: LightColors.border,
     paddingHorizontal: 12,
   },
   panelLeft: {
@@ -284,11 +284,11 @@ const styles = StyleSheet.create({
   clueNumberLabel: {
     fontSize: 15,
     fontWeight: '700',
-    color: Colors.primary,
+    color: LightColors.primary,
   },
   clueText: {
     fontSize: 18,
-    color: Colors.textPrimary,
+    color: LightColors.textPrimary,
   },
   chevronButton: {
     width: 48,
@@ -298,18 +298,18 @@ const styles = StyleSheet.create({
   },
   chevron: {
     fontSize: 28,
-    color: Colors.textMuted,
+    color: LightColors.textSecondary,
     lineHeight: 32,
   },
 
   // ── Bottom sheet ──
   sheetBackground: {
-    backgroundColor: Colors.white,
+    backgroundColor: LightColors.white,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
   },
   sheetHandle: {
-    backgroundColor: Colors.border,
+    backgroundColor: LightColors.border,
   },
   sheetContent: {
     flex: 1,
@@ -321,12 +321,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderColor: Colors.border,
+    borderColor: LightColors.border,
   },
   sheetTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: Colors.textPrimary,
+    color: LightColors.textPrimary,
   },
   closeButton: {
     width: 48,
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
   },
   closeButtonText: {
     fontSize: 18,
-    color: Colors.textMuted,
+    color: LightColors.textSecondary,
   },
 
   // ── Clue list ──
@@ -344,12 +344,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 8,
-    backgroundColor: Colors.surface,
+    backgroundColor: LightColors.background,
   },
   sectionHeaderText: {
     fontSize: 13,
     fontWeight: '700',
-    color: Colors.textMuted,
+    color: LightColors.textSecondary,
     letterSpacing: 1,
   },
   clueRow: {
@@ -358,35 +358,35 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     minHeight: 56,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderColor: LightColors.border,
     alignItems: 'center',
   },
   clueRowActive: {
     borderLeftWidth: 4,
-    borderLeftColor: Colors.primary,
-    backgroundColor: Colors.primaryLight,
+    borderLeftColor: LightColors.primary,
+    backgroundColor: LightColors.primaryLight,
   },
   clueRowNumber: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.textMuted,
+    color: LightColors.textSecondary,
     width: 40,
     flexShrink: 0,
   },
   clueRowNumberActive: {
-    color: Colors.primary,
+    color: LightColors.primary,
   },
   clueRowText: {
     flex: 1,
     fontSize: 18,
-    color: Colors.textPrimary,
+    color: LightColors.textPrimary,
   },
   clueRowTextActive: {
-    color: Colors.primary,
+    color: LightColors.primary,
     fontWeight: '600',
   },
   clueTextComplete: {
     textDecorationLine: 'line-through',
-    color: Colors.textMuted,
+    color: LightColors.textSecondary,
   },
 });

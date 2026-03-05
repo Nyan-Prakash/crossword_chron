@@ -19,7 +19,8 @@ import {
   useWindowDimensions,
   AccessibilityInfo,
 } from 'react-native';
-import Animated, {
+import Animated,
+{
   useSharedValue,
   useAnimatedStyle,
   withSpring,
@@ -29,7 +30,7 @@ import Animated, {
   Easing,
   runOnJS,
 } from 'react-native-reanimated';
-import { Colors } from '@/constants/colors';
+import { LightColors } from '@/theme/colors';
 import { Button } from './Button';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -53,9 +54,9 @@ interface ParticleProps {
 }
 
 const CONFETTI_COLORS = [
-  Colors.primary,
-  Colors.correct,
-  Colors.streak,
+  LightColors.primary,
+  LightColors.success,
+  LightColors.streak,
   '#E040FB',
   '#FF6D00',
   '#00B0FF',
@@ -165,7 +166,7 @@ export function MilestoneCelebration({
       id: i,
       x: Math.random() * screenWidth,
       delay: Math.random() * 600,
-      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length] ?? Colors.primary,
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length] ?? LightColors.primary,
       size: 8 + Math.random() * 8,
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -257,7 +258,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   card: {
-    backgroundColor: Colors.white,
+    backgroundColor: LightColors.white,
     borderRadius: 24,
     paddingHorizontal: 32,
     paddingTop: 40,
@@ -274,7 +275,7 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: Colors.streakLight,
+    backgroundColor: LightColors.streakBg,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -285,20 +286,20 @@ const styles = StyleSheet.create({
   streakNumber: {
     fontSize: 64,
     fontFamily: 'PlayfairDisplay-Bold',
-    color: Colors.streak,
+    color: LightColors.streak,
     lineHeight: 72,
     marginBottom: 4,
   },
   milestoneLabel: {
     fontSize: 24,
     fontFamily: 'PlayfairDisplay-Bold',
-    color: Colors.textPrimary,
+    color: LightColors.textPrimary,
     textAlign: 'center',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: Colors.textMuted,
+    color: LightColors.textSecondary,
     textAlign: 'center',
     marginBottom: 32,
   },
@@ -312,6 +313,6 @@ const styles = StyleSheet.create({
   autoDismiss: {
     marginTop: 16,
     fontSize: 12,
-    color: Colors.textMuted,
+    color: LightColors.textSecondary,
   },
 });

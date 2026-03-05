@@ -17,7 +17,7 @@
  */
 import React from 'react';
 import { Pressable, View, Text, StyleSheet } from 'react-native';
-import { Colors } from '@/constants/colors';
+import { LightColors } from '@/theme/colors';
 import type { PuzzleCell } from '@/types/puzzle';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -47,7 +47,7 @@ function CrosswordCellBase({
       <View
         style={[
           styles.cell,
-          { width: cellSize, height: cellSize, backgroundColor: Colors.blackCell },
+          { width: cellSize, height: cellSize, backgroundColor: LightColors.blackCell },
         ]}
         accessible={false}
       />
@@ -55,24 +55,24 @@ function CrosswordCellBase({
   }
 
   // Determine background and letter color based on priority order
-  let backgroundColor: string = Colors.white;
-  let letterColor: string = Colors.textPrimary;
+  let backgroundColor: string = LightColors.white;
+  let letterColor: string = LightColors.textPrimary;
 
   if (isSelected) {
-    backgroundColor = Colors.primary;
-    letterColor = Colors.white;
+    backgroundColor = LightColors.primary;
+    letterColor = LightColors.white;
   } else if (isInWord) {
-    backgroundColor = Colors.primaryLight;
-    letterColor = Colors.textPrimary;
+    backgroundColor = LightColors.primaryLight;
+    letterColor = LightColors.textPrimary;
   } else if (cell.isError) {
     backgroundColor = '#FFEBE9';
-    letterColor = Colors.error;
+    letterColor = LightColors.error;
   }
   // cell.revealed overrides background to white (stays white) but adds dot
   // So we reset backgroundColor if revealed and not selected/inWord
   if (cell.revealed && !isSelected && !isInWord) {
-    backgroundColor = Colors.white;
-    letterColor = Colors.textPrimary;
+    backgroundColor = LightColors.white;
+    letterColor = LightColors.textPrimary;
   }
 
   const clueNumberSize = Math.max(8, Math.round(cellSize * 0.28));
@@ -110,7 +110,7 @@ function CrosswordCellBase({
           width: cellSize,
           height: cellSize,
           backgroundColor,
-          borderColor: isSelected ? Colors.primary : Colors.border,
+          borderColor: isSelected ? LightColors.primary : LightColors.border,
           borderWidth: isSelected ? 2 : 1,
         },
       ]}
@@ -138,7 +138,7 @@ function CrosswordCellBase({
       {/* ERROR indicator — top-right ✕ icon (color independence: red AND icon) */}
       {cell.isError && !isSelected && (
         <Text
-          style={[styles.statusIcon, { fontSize: iconSize, color: Colors.error }]}
+          style={[styles.statusIcon, { fontSize: iconSize, color: LightColors.error }]}
           allowFontScaling={false}
           accessible={false}
         >
@@ -152,11 +152,11 @@ function CrosswordCellBase({
           <View
             style={[
               styles.revealedDot,
-              { backgroundColor: Colors.correct },
+              { backgroundColor: LightColors.success },
             ]}
           />
           <Text
-            style={[styles.statusIcon, { fontSize: iconSize, color: Colors.correct }]}
+            style={[styles.statusIcon, { fontSize: iconSize, color: LightColors.success }]}
             allowFontScaling={false}
             accessible={false}
           >

@@ -6,7 +6,6 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
-  Text,
   Pressable,
   StyleSheet,
   useWindowDimensions,
@@ -18,11 +17,14 @@ import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { z } from 'zod';
-import { Colors } from '@/constants/colors';
+import { useColors } from '@/hooks/useColors';
+import { AppText } from '@/components/ui/AppText';
+import { AppButton } from '@/components/ui/AppButton';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useStreakStore } from '@/stores/streak.store';
-import { useColors } from '@/hooks/useColors';
 import { apiClient } from '@/api/client';
+import { spacing, PAGE_PADDING } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { format, subDays } from 'date-fns';
 
 // ─── Schema ───────────────────────────────────────────────────────────────────
@@ -41,8 +43,6 @@ const ArchivePageSchema = z.object({
 
 type ArchivePuzzle = z.infer<typeof ArchivePuzzleSchema>;
 
-// Generate local archive items from today - 1 back 365 days
-// (used as placeholder when API is unavailable)
 function generateLocalDates(count = 365): ArchivePuzzle[] {
   const today = new Date();
   return Array.from({ length: count }, (_, i) => {
@@ -70,7 +70,7 @@ function useArchive() {
   });
 }
 
-// ─── Archive Item (Calendar / List) ──────────────────────────────────────────
+// ─── Archive Item ────────────────────────────────────────────────────────────
 
 type ViewMode = 'calendar' | 'list';
 
@@ -95,7 +95,7 @@ const ArchiveItem = React.memo(function ArchiveItem({
   if (mode === 'calendar') {
     return (
       <Pressable
-        style={[styles.calCell, { width: cellSize, height: cellSize }]}
+        style={[styles.calCell, { width: cellSize, height: cellSize, backgroundColor: C.borderLight }]}
         onPress={handlePress}
         accessibilityRole="button"
         accessibilityLabel={`Puzzle for ${item.date}${isCompleted ? ', completed' : ''}`}
@@ -108,16 +108,16 @@ const ArchiveItem = React.memo(function ArchiveItem({
             transition={200}
           />
         ) : (
-          <View style={[StyleSheet.absoluteFillObject, styles.calCellFallback]} />
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: C.borderLight }]} />
         )}
         {isCompleted && (
-          <View style={styles.completedOverlay}>
-            <Text style={styles.checkmark}>✓</Text>
+          <View style={[styles.completedOverlay, { backgroundColor: 'rgba(22, 101, 52, 0.55)' }]}>
+            <AppText style={styles.checkmark}>✓</AppText>
           </View>
         )}
-        <Text style={styles.calDateLabel}>
+        <AppText style={styles.calDateLabel}>
           {item.date.slice(8)}
-        </Text>
+        </AppText>
       </Pressable>
     );
   }
@@ -125,7 +125,7 @@ const ArchiveItem = React.memo(function ArchiveItem({
   // List mode
   return (
     <Pressable
-      style={[styles.listRow, { backgroundColor: C.white, borderColor: C.border }]}
+      style={[styles.listRow, { backgroundColor: C.surface, borderColor: C.borderLight }]}
       onPress={handlePress}
       accessibilityRole="button"
       accessibilityLabel={`${item.theme || item.date} puzzle${isCompleted ? ', completed' : ''}`}
@@ -138,18 +138,18 @@ const ArchiveItem = React.memo(function ArchiveItem({
           transition={150}
         />
       ) : (
-        <View style={[styles.listThumb, { backgroundColor: C.border }]} />
+        <View style={[styles.listThumb, { backgroundColor: C.borderLight }]} />
       )}
       <View style={styles.listInfo}>
-        <Text style={[styles.listTheme, { color: C.textPrimary }]} numberOfLines={1}>
+        <AppText variant="h3" numberOfLines={1}>
           {item.theme || '—'}
-        </Text>
-        <Text style={[styles.listDate, { color: C.textMuted }]}>{item.date}</Text>
+        </AppText>
+        <AppText variant="caption" color="textSecondary">{item.date}</AppText>
       </View>
       {isCompleted ? (
-        <Text style={[styles.listCheck, { color: C.correct }]}>✓</Text>
+        <AppText style={[styles.listCheck, { color: C.success }]}>✓</AppText>
       ) : (
-        <Text style={[styles.listArrow, { color: C.textMuted }]}>›</Text>
+        <AppText style={[styles.listArrow, { color: C.textSecondary }]}>›</AppText>
       )}
     </Pressable>
   );
@@ -174,7 +174,7 @@ export default function ArchiveScreen() {
 
   const GAP = 4;
   const COLS = 7;
-  const calCellSize = Math.floor((width - 32 - GAP * (COLS - 1)) / COLS);
+  const calCellSize = Math.floor((width - PAGE_PADDING * 2 - GAP * (COLS - 1)) / COLS);
 
   const renderItem = useCallback(
     ({ item }: { item: ArchivePuzzle }) => (
@@ -195,17 +195,17 @@ export default function ArchiveScreen() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: C.surface }]}>
+    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: C.background }]}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={[styles.title, { color: C.textPrimary }]}>Archive</Text>
+        <AppText variant="title">Archive</AppText>
         <View style={styles.toggleRow}>
           {(['calendar', 'list'] as ViewMode[]).map((m) => (
             <Pressable
               key={m}
               style={[
                 styles.toggleBtn,
-                { backgroundColor: C.white, borderColor: C.border },
+                { backgroundColor: C.surface, borderColor: C.borderLight },
                 mode === m && { backgroundColor: C.primary, borderColor: C.primary },
               ]}
               onPress={() => setMode(m)}
@@ -213,21 +213,23 @@ export default function ArchiveScreen() {
               accessibilityLabel={`Switch to ${m} view`}
               accessibilityState={{ selected: mode === m }}
             >
-              <Text
+              <AppText
+                variant="caption"
                 style={[
-                  styles.toggleLabel,
-                  { color: C.textMuted },
-                  mode === m && styles.toggleLabelActive,
+                  { fontWeight: '600', color: C.textSecondary },
+                  mode === m && { color: '#FFFFFF' },
                 ]}
               >
                 {m === 'calendar' ? '⊞ Grid' : '☰ List'}
-              </Text>
+              </AppText>
             </Pressable>
           ))}
         </View>
       </View>
 
-      <Text style={[styles.freeNote, { color: C.textMuted }]}>All puzzles free · No limits · No sign-in</Text>
+      <AppText variant="caption" color="textSecondary" align="center" style={{ paddingBottom: spacing['2'] }}>
+        All puzzles free · No limits · No sign-in
+      </AppText>
 
       {isLoading ? (
         <View style={styles.skeletonGrid}>
@@ -236,7 +238,7 @@ export default function ArchiveScreen() {
               key={i}
               width={calCellSize}
               height={calCellSize}
-              borderRadius={8}
+              borderRadius={radius.md}
             />
           ))}
         </View>
@@ -251,7 +253,7 @@ export default function ArchiveScreen() {
           onEndReachedThreshold={0.4}
           ListFooterComponent={
             isFetchingNextPage ? (
-              <ActivityIndicator color={C.primary} style={{ marginVertical: 16 }} />
+              <ActivityIndicator color={C.primary} style={{ marginVertical: spacing['4'] }} />
             ) : null
           }
         />
@@ -263,81 +265,50 @@ export default function ArchiveScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.surface,
   },
   header: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: PAGE_PADDING,
+    paddingVertical: spacing['3'],
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  title: {
-    fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 28,
-    color: Colors.textPrimary,
-  },
   toggleRow: {
     flexDirection: 'row',
-    gap: 6,
+    gap: spacing['2'],
   },
   toggleBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingHorizontal: spacing['3'],
+    paddingVertical: spacing['2'],
+    borderRadius: radius.md,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  toggleBtnActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  toggleLabel: {
-    fontSize: 14,
-    color: Colors.textMuted,
-    fontWeight: '600',
-  },
-  toggleLabelActive: {
-    color: Colors.white,
-  },
-  freeNote: {
-    fontSize: 12,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    paddingBottom: 8,
   },
   listContent: {
-    padding: 16,
+    padding: PAGE_PADDING,
   },
   skeletonGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 4,
-    padding: 16,
+    padding: PAGE_PADDING,
   },
   // Calendar cell
   calCell: {
-    borderRadius: 8,
+    borderRadius: radius.md,
     overflow: 'hidden',
-    backgroundColor: Colors.border,
     margin: 2,
-  },
-  calCellFallback: {
-    backgroundColor: Colors.border,
   },
   completedOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(26, 127, 55, 0.55)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkmark: {
     fontSize: 18,
-    color: Colors.white,
+    color: '#FFFFFF',
     fontWeight: '800',
   },
   calDateLabel: {
@@ -345,7 +316,7 @@ const styles = StyleSheet.create({
     bottom: 3,
     right: 4,
     fontSize: 10,
-    color: Colors.white,
+    color: '#FFFFFF',
     fontWeight: '700',
     textShadowColor: 'rgba(0,0,0,0.6)',
     textShadowOffset: { width: 0, height: 1 },
@@ -355,13 +326,11 @@ const styles = StyleSheet.create({
   listRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.white,
-    borderRadius: 12,
-    marginBottom: 8,
+    borderRadius: radius.lg,
+    marginBottom: spacing['2'],
     overflow: 'hidden',
     minHeight: 72,
     borderWidth: 1,
-    borderColor: Colors.border,
   },
   listThumb: {
     width: 72,
@@ -369,27 +338,16 @@ const styles = StyleSheet.create({
   },
   listInfo: {
     flex: 1,
-    paddingHorizontal: 14,
-    gap: 4,
-  },
-  listTheme: {
-    fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 16,
-    color: Colors.textPrimary,
-  },
-  listDate: {
-    fontSize: 13,
-    color: Colors.textMuted,
+    paddingHorizontal: spacing['3'],
+    gap: spacing['1'],
   },
   listCheck: {
     fontSize: 20,
-    color: Colors.correct,
     fontWeight: '800',
-    paddingRight: 16,
+    paddingRight: spacing['4'],
   },
   listArrow: {
     fontSize: 22,
-    color: Colors.textMuted,
-    paddingRight: 16,
+    paddingRight: spacing['4'],
   },
 });

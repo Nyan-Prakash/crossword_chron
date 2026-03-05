@@ -6,7 +6,6 @@
 import React, { useCallback } from 'react';
 import {
   View,
-  Text,
   Switch,
   Pressable,
   StyleSheet,
@@ -18,11 +17,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Notifications from 'expo-notifications';
 import * as Application from 'expo-application';
 import * as Sharing from 'expo-sharing';
-import { Colors } from '@/constants/colors';
+import { useColors } from '@/hooks/useColors';
+import { AppText } from '@/components/ui/AppText';
 import { useSettingsStore, type FontSize } from '@/stores/settings.store';
 import { useDeviceStore } from '@/stores/device.store';
-import { useColors } from '@/hooks/useColors';
 import { apiClient } from '@/api/client';
+import { spacing, PAGE_PADDING } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 
 // ─── Row component ────────────────────────────────────────────────────────────
 
@@ -43,11 +44,11 @@ function Row({ label, accessibilityLabel, right, onPress, first, last }: RowProp
         styles.row,
         first && styles.rowFirst,
         last && styles.rowLast,
-        !last && { ...styles.rowBorder, borderBottomColor: C.border },
+        !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.borderLight },
       ]}
     >
-      <Text style={[styles.rowLabel, { color: C.textPrimary }]}>{label}</Text>
-      {right ?? (onPress ? <Text style={[styles.rowChevron, { color: C.textMuted }]}>›</Text> : null)}
+      <AppText variant="bodyLg">{label}</AppText>
+      {right ?? (onPress ? <AppText variant="bodyLg" color="textSecondary">›</AppText> : null)}
     </View>
   );
 
@@ -72,8 +73,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   const C = useColors();
   return (
     <View style={styles.section}>
-      <Text style={[styles.sectionTitle, { color: C.textMuted }]}>{title}</Text>
-      <View style={[styles.sectionCard, { backgroundColor: C.white, borderColor: C.border }]}>{children}</View>
+      <AppText variant="overline" style={{ paddingLeft: spacing['1'], marginBottom: spacing['2'] }}>
+        {title}
+      </AppText>
+      <View style={[styles.sectionCard, { backgroundColor: C.surface, borderColor: C.borderLight }]}>
+        {children}
+      </View>
     </View>
   );
 }
@@ -99,7 +104,7 @@ function FontSizeControl() {
           key={key}
           style={[
             styles.segment,
-            { backgroundColor: C.surface, borderColor: C.border },
+            { backgroundColor: C.background, borderColor: C.borderLight },
             fontSize === key && { backgroundColor: C.primary, borderColor: C.primary },
           ]}
           onPress={() => setFontSize(key)}
@@ -107,13 +112,15 @@ function FontSizeControl() {
           accessibilityLabel={`Font size ${label}`}
           accessibilityState={{ selected: fontSize === key }}
         >
-          <Text style={[
-            styles.segmentLabel,
-            { color: C.textMuted },
-            fontSize === key && styles.segmentLabelActive,
-          ]}>
+          <AppText
+            variant="body"
+            style={[
+              { fontWeight: '700', color: C.textSecondary },
+              fontSize === key && { color: '#FFFFFF' },
+            ]}
+          >
             {label}
-          </Text>
+          </AppText>
         </Pressable>
       ))}
     </View>
@@ -160,7 +167,6 @@ export default function SettingsScreen() {
   );
 
   const handleRateApp = useCallback(() => {
-    // iOS App Store link (replace XXXXXXXXXX with actual App Store ID)
     void Linking.openURL('itms-apps://itunes.apple.com/app/idXXXXXXXXXX?action=write-review');
   }, []);
 
@@ -184,16 +190,18 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView
-      style={[styles.container, { paddingTop: insets.top, backgroundColor: C.surface }]}
+      style={[styles.container, { paddingTop: insets.top, backgroundColor: C.background }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={[styles.pageTitle, { color: C.textPrimary }]}>Settings</Text>
+      <AppText variant="title" style={{ paddingTop: spacing['4'], paddingBottom: spacing['2'] }}>
+        Settings
+      </AppText>
 
       {/* Display */}
       <Section title="Display">
         <Row label="Font Size" first />
-        <View style={[styles.fontSizeRow, { borderBottomColor: C.border }]}>
+        <View style={[styles.fontSizeRow, { borderBottomColor: C.borderLight }]}>
           <FontSizeControl />
         </View>
         <Row
@@ -240,23 +248,13 @@ export default function SettingsScreen() {
 
       {/* About */}
       <Section title="About">
-        <Row
-          label="Rate the App"
-          first
-          onPress={handleRateApp}
-        />
-        <Row
-          label="Share the App"
-          onPress={() => { void handleShareApp(); }}
-        />
-        <Row
-          label="Privacy Policy"
-          onPress={handlePrivacyPolicy}
-        />
+        <Row label="Rate the App" first onPress={handleRateApp} />
+        <Row label="Share the App" onPress={() => { void handleShareApp(); }} />
+        <Row label="Privacy Policy" onPress={handlePrivacyPolicy} />
         <Row
           label="Version"
           last
-          right={<Text style={[styles.versionText, { color: C.textMuted }]}>{appVersion}</Text>}
+          right={<AppText variant="body" color="textSecondary">{appVersion}</AppText>}
         />
       </Section>
     </ScrollView>
@@ -266,104 +264,51 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.surface,
   },
   content: {
-    paddingHorizontal: 16,
-    paddingBottom: 48,
-  },
-  pageTitle: {
-    fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 28,
-    color: Colors.textPrimary,
-    paddingTop: 16,
-    paddingBottom: 8,
+    paddingHorizontal: PAGE_PADDING,
+    paddingBottom: spacing['12'],
   },
   section: {
-    marginTop: 20,
-  },
-  sectionTitle: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: Colors.textMuted,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-    paddingLeft: 4,
+    marginTop: spacing['5'],
   },
   sectionCard: {
-    backgroundColor: Colors.white,
-    borderRadius: 16,
+    borderRadius: radius.xl,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: Colors.border,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    minHeight: 52,
-    paddingVertical: 4,
+    paddingHorizontal: spacing['4'],
+    minHeight: 56,
+    paddingVertical: spacing['1'],
   },
-  rowPressable: {
-    // ensures the Pressable does not shrink below row height
-  },
+  rowPressable: {},
   rowFirst: {
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
   },
   rowLast: {
-    borderBottomLeftRadius: 16,
-    borderBottomRightRadius: 16,
-  },
-  rowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  rowLabel: {
-    fontSize: 16,
-    color: Colors.textPrimary,
-    flex: 1,
-  },
-  rowChevron: {
-    fontSize: 22,
-    color: Colors.textMuted,
+    borderBottomLeftRadius: radius.xl,
+    borderBottomRightRadius: radius.xl,
   },
   fontSizeRow: {
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    paddingHorizontal: spacing['4'],
+    paddingBottom: spacing['3'],
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   segmentRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: spacing['2'],
   },
   segment: {
     flex: 1,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 10,
-    backgroundColor: Colors.surface,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  segmentActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  segmentLabel: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.textMuted,
-  },
-  segmentLabelActive: {
-    color: Colors.white,
-  },
-  versionText: {
-    fontSize: 15,
-    color: Colors.textMuted,
   },
 });

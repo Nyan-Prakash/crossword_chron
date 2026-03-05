@@ -16,8 +16,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Colors } from '@/constants/colors';
+import { LightColors } from '@/theme/colors';
 import { Layout } from '@/constants/layout';
+import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { useTodayPuzzle } from '@/api/hooks/useTodayPuzzle';
 
 export default function WelcomeScreen() {
@@ -63,7 +65,7 @@ export default function WelcomeScreen() {
       {/* Content */}
       <View style={styles.content} pointerEvents="none">
         {isLoading && (
-          <ActivityIndicator color={Colors.white} style={styles.loader} />
+          <ActivityIndicator color={LightColors.white} style={styles.loader} />
         )}
 
         <Text style={styles.title}>Crossword{'\n'}Chronicles</Text>
@@ -91,7 +93,7 @@ export default function WelcomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.blackCell,
+    backgroundColor: LightColors.blackCell,
   },
   content: {
     flex: 1,
@@ -106,7 +108,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: 'PlayfairDisplay-Bold',
     fontSize: 48,
-    color: Colors.white,
+    color: LightColors.white,
     textAlign: 'center',
     lineHeight: 54,
     letterSpacing: 0.5,
@@ -114,17 +116,17 @@ const styles = StyleSheet.create({
   tagline: {
     fontSize: 20,
     color: 'rgba(255,255,255,0.80)',
-    marginTop: 16,
+    marginTop: spacing['4'],
     textAlign: 'center',
     letterSpacing: 0.2,
   },
   themeBadge: {
-    marginTop: 40,
+    marginTop: spacing['8'],
     alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 16,
+    borderRadius: radius.xl,
     paddingHorizontal: 28,
-    paddingVertical: 16,
+    paddingVertical: spacing['4'],
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.20)',
   },
@@ -138,7 +140,7 @@ const styles = StyleSheet.create({
   themeName: {
     fontFamily: 'PlayfairDisplay-Bold',
     fontSize: 24,
-    color: Colors.white,
+    color: LightColors.white,
     textAlign: 'center',
   },
   ctaWrapper: {
@@ -150,8 +152,8 @@ const styles = StyleSheet.create({
   cta: {
     width: '100%',
     minHeight: 52,
-    backgroundColor: Colors.primary,
-    borderRadius: 14,
+    backgroundColor: LightColors.primary,
+    borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 14,
@@ -165,7 +167,7 @@ const styles = StyleSheet.create({
   ctaText: {
     fontSize: 20,
     fontWeight: '700',
-    color: Colors.white,
+    color: LightColors.white,
     letterSpacing: 0.3,
   },
   skipHint: {

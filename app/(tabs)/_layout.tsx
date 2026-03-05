@@ -6,11 +6,11 @@
  */
 import { Tabs } from 'expo-router';
 import { Text } from 'react-native';
-import { Colors } from '@/constants/colors';
+import { LightColors } from '@/theme/colors';
 
 function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
   return (
-    <Text style={{ fontSize: 22, opacity: focused ? 1 : 0.55 }}>{emoji}</Text>
+    <Text style={{ fontSize: 22, opacity: focused ? 1 : 0.5 }}>{emoji}</Text>
   );
 }
 
@@ -18,10 +18,19 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors.primary,
-        tabBarInactiveTintColor: Colors.textMuted,
-        tabBarStyle: { height: 60, borderTopColor: Colors.border },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600', paddingBottom: 4 },
+        tabBarActiveTintColor: LightColors.tabActive,
+        tabBarInactiveTintColor: LightColors.tabInactive,
+        tabBarStyle: {
+          height: 64,
+          borderTopColor: LightColors.tabBarBorder,
+          backgroundColor: LightColors.tabBarBg,
+          paddingBottom: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '600',
+          paddingBottom: 2,
+        },
         headerShown: false,
       }}
     >

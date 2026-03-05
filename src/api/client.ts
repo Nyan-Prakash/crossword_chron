@@ -10,7 +10,7 @@ import { getDeviceId } from '@/lib/device';
 const BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ??
   (__DEV__
-    ? 'http://localhost:3000/v1'
+    ? 'http://192.168.11.72:3000/v1'
     : 'https://api.crosswordchronicles.com/v1');
 
 export class ApiError extends Error {

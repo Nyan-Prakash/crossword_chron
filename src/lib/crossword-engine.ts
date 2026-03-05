@@ -219,18 +219,44 @@ export function getPrevCell(
 // ─── Completion checks ────────────────────────────────────────────────────────
 
 /**
- * Returns true if every cell in the word has the correct user letter.
+ * Returns true if every cell in the word has a user letter entered.
+ * For puzzles with answers (old puzzles), also checks correctness.
+ * For active puzzles (letter=''), considers a word "complete" when all cells are filled.
  */
 export function isWordComplete(puzzle: Puzzle, wordId: string): boolean {
   const cells = getWordCells(puzzle, wordId);
   if (cells.length === 0) return false;
-  return cells.every((c) => c.userLetter === c.letter);
+
+  const hasAnswers = cells.some((c) => c.letter !== '');
+  if (hasAnswers) {
+    return cells.every((c) => c.userLetter === c.letter);
+  }
+  // Active puzzle: word is "complete" when all cells have a letter entered
+  return cells.every((c) => c.userLetter !== '' || c.revealed);
 }
 
 /**
  * Returns true only when ALL non-black cells have the correct user letter.
+ * For active puzzles (letter=''), returns false — completion must be validated server-side.
  */
 export function isPuzzleComplete(puzzle: Puzzle): boolean {
+  let hasAnswers = false;
+  for (const row of puzzle.cells) {
+    for (const cell of row) {
+      if (cell.isBlack) continue;
+      if (cell.letter !== '') {
+        hasAnswers = true;
+        break;
+      }
+    }
+    if (hasAnswers) break;
+  }
+
+  if (!hasAnswers) {
+    // Active puzzle — cannot verify client-side, always return false
+    return false;
+  }
+
   for (const row of puzzle.cells) {
     for (const cell of row) {
       if (cell.isBlack) continue;

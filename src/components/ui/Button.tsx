@@ -21,7 +21,7 @@ import {
   type ViewStyle,
   type TextStyle,
 } from 'react-native';
-import { Colors } from '@/constants/colors';
+import { LightColors } from '@/theme/colors';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -67,7 +67,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={variant === 'primary' ? Colors.white : Colors.primary}
+          color={variant === 'primary' ? LightColors.white : LightColors.primary}
         />
       ) : (
         <Text
@@ -103,12 +103,12 @@ const styles = StyleSheet.create({
 
   // ── Variant backgrounds ──
   primary: {
-    backgroundColor: Colors.primary,
+    backgroundColor: LightColors.primary,
   },
   secondary: {
     backgroundColor: 'transparent',
     borderWidth: 1.5,
-    borderColor: Colors.primary,
+    borderColor: LightColors.primary,
   },
   text: {
     backgroundColor: 'transparent',
@@ -120,12 +120,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   primaryLabel: {
-    color: Colors.white,
+    color: LightColors.white,
   },
   secondaryLabel: {
-    color: Colors.primary,
+    color: LightColors.primary,
   },
   textLabel: {
-    color: Colors.primary,
+    color: LightColors.primary,
   },
 });

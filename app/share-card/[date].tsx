@@ -31,10 +31,15 @@ import * as Sharing from 'expo-sharing';
 import * as MediaLibrary from 'expo-media-library';
 import * as Clipboard from 'expo-clipboard';
 import ViewShot from 'react-native-view-shot';
-import { Colors } from '@/constants/colors';
+import { LightColors } from '@/theme/colors';
+import { useColors } from '@/hooks/useColors';
+import { AppText } from '@/components/ui/AppText';
+import { AppButton } from '@/components/ui/AppButton';
 import { Button } from '@/components/ui/Button';
 import { showToast } from '@/components/ui/Toast';
 import { ShareCard } from '@/components/share/ShareCard';
+import { spacing, PAGE_PADDING } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { usePuzzleByDate } from '@/api/hooks/usePuzzleByDate';
 import { useStreakStore } from '@/stores/streak.store';
 
@@ -149,13 +154,13 @@ const previewStyles = StyleSheet.create({
   },
   wordmark: {
     alignSelf: 'flex-start',
-    color: Colors.white,
+    color: LightColors.white,
     fontSize: 11,
     fontFamily: 'PlayfairDisplay-Regular',
     opacity: 0.9,
   },
   themeName: {
-    color: Colors.white,
+    color: LightColors.white,
     fontSize: 22,
     fontFamily: 'PlayfairDisplay-Bold',
     textAlign: 'center',
@@ -173,7 +178,7 @@ const previewStyles = StyleSheet.create({
     borderRadius: 1,
   },
   heroStreak: {
-    color: Colors.white,
+    color: LightColors.white,
     fontSize: 52,
     fontFamily: 'PlayfairDisplay-Bold',
     textShadowColor: 'rgba(0,0,0,0.5)',
@@ -181,7 +186,7 @@ const previewStyles = StyleSheet.create({
     textShadowRadius: 4,
   },
   heroComplete: {
-    color: Colors.white,
+    color: LightColors.white,
     fontSize: 26,
     fontFamily: 'PlayfairDisplay-Bold',
     textAlign: 'center',
@@ -190,14 +195,14 @@ const previewStyles = StyleSheet.create({
     textShadowRadius: 4,
   },
   stats: {
-    color: Colors.white,
+    color: LightColors.white,
     fontSize: 11,
     textAlign: 'center',
     opacity: 0.9,
     letterSpacing: 0.2,
   },
   footer: {
-    color: Colors.white,
+    color: LightColors.white,
     fontSize: 9,
     textAlign: 'center',
     opacity: 0.6,
@@ -295,7 +300,7 @@ export default function ShareCardScreen(): React.ReactElement {
     <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* ── Header ── */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Your Result</Text>
+        <AppText variant="h3">Your Result</AppText>
         <Pressable
           onPress={() => router.back()}
           hitSlop={12}
@@ -303,7 +308,7 @@ export default function ShareCardScreen(): React.ReactElement {
           accessibilityLabel="Close"
           style={styles.closeButton}
         >
-          <Text style={styles.closeIcon}>✕</Text>
+          <AppText variant="body" color="textPrimary" style={{ fontWeight: '600' }}>✕</AppText>
         </Pressable>
       </View>
 
@@ -313,7 +318,7 @@ export default function ShareCardScreen(): React.ReactElement {
       >
         {isLoading || !data ? (
           <View style={[styles.previewPlaceholder, { width: cardWidth, height: cardWidth }]}>
-            <ActivityIndicator size="large" color={Colors.primary} />
+            <ActivityIndicator size="large" color={LightColors.primary} />
           </View>
         ) : (
           <PreviewCard
@@ -329,7 +334,7 @@ export default function ShareCardScreen(): React.ReactElement {
 
         {/* ── Action buttons ── */}
         <View style={styles.actions}>
-          <Button
+          <AppButton
             label="Share Result"
             variant="primary"
             loading={sharing}
@@ -338,7 +343,7 @@ export default function ShareCardScreen(): React.ReactElement {
             style={styles.primaryBtn}
           />
 
-          <Button
+          <AppButton
             label="Save to Photos"
             variant="secondary"
             loading={saving}
@@ -355,7 +360,7 @@ export default function ShareCardScreen(): React.ReactElement {
             accessibilityLabel="Copy App Link"
             style={({ pressed }) => [styles.textBtn, pressed && styles.textBtnPressed]}
           >
-            <Text style={styles.textBtnLabel}>Copy App Link</Text>
+            <AppText variant="body" color="primary" style={{ fontWeight: '500' }}>Copy App Link</AppText>
           </Pressable>
         </View>
       </ScrollView>
@@ -380,7 +385,7 @@ export default function ShareCardScreen(): React.ReactElement {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.surface,
+    backgroundColor: LightColors.background,
   },
   header: {
     flexDirection: 'row',
@@ -389,13 +394,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: Colors.border,
-    backgroundColor: Colors.surface,
+    borderBottomColor: LightColors.border,
+    backgroundColor: LightColors.background,
   },
   headerTitle: {
     fontSize: 20,
     fontFamily: 'PlayfairDisplay-Bold',
-    color: Colors.textPrimary,
+    color: LightColors.textPrimary,
   },
   closeButton: {
     width: 44,
@@ -403,11 +408,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 22,
-    backgroundColor: Colors.border,
+    backgroundColor: LightColors.border,
   },
   closeIcon: {
     fontSize: 16,
-    color: Colors.textPrimary,
+    color: LightColors.textPrimary,
     fontWeight: '600',
   },
   scrollContent: {
@@ -418,7 +423,7 @@ const styles = StyleSheet.create({
   },
   previewPlaceholder: {
     borderRadius: 16,
-    backgroundColor: Colors.border,
+    backgroundColor: LightColors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -449,7 +454,7 @@ const styles = StyleSheet.create({
   },
   textBtnLabel: {
     fontSize: 16,
-    color: Colors.primary,
+    color: LightColors.primary,
     fontWeight: '500',
   },
 });

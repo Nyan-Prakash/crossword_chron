@@ -21,7 +21,7 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors } from '@/constants/colors';
+import { LightColors } from '@/theme/colors';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -121,10 +121,10 @@ export function ToastHost(): React.ReactElement {
   const icon = config.type === 'success' ? '✓' : config.type === 'error' ? '✕' : 'ℹ';
   const bgColor =
     config.type === 'success'
-      ? Colors.correct
+      ? LightColors.success
       : config.type === 'error'
-      ? Colors.error
-      : Colors.primary;
+      ? LightColors.error
+      : LightColors.primary;
 
   return (
     <Animated.View
@@ -170,13 +170,13 @@ const styles = StyleSheet.create({
   },
   icon: {
     fontSize: 18,
-    color: Colors.white,
+    color: LightColors.white,
     fontWeight: '700',
   },
   message: {
     flex: 1,
     fontSize: 16,
-    color: Colors.white,
+    color: LightColors.white,
     fontWeight: '500',
   },
 });

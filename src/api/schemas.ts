@@ -23,7 +23,7 @@ export const PuzzleClueSchema = z.object({
   direction: z.enum(['across', 'down']),
   number: z.number(),
   text: z.string(),
-  answer: z.string(),
+  answer: z.string().optional().default(''),
   startRow: z.number(),
   startCol: z.number(),
   length: z.number(),
@@ -65,4 +65,12 @@ export const StreakDataSchema = z.object({
 export const ValidationResultSchema = z.object({
   isComplete: z.boolean(),
   incorrectCells: z.array(z.string()),
+});
+
+export const CheckResultSchema = z.object({
+  incorrectCells: z.array(z.string()),
+});
+
+export const RevealResultSchema = z.object({
+  letter: z.string(),
 });
