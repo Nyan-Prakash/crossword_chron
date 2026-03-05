@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Colors } from '@/constants/colors';
+import { useColors } from '@/hooks/useColors';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useTodayPuzzle } from '@/api/hooks/useTodayPuzzle';
 import { useStreakStore } from '@/stores/streak.store';
@@ -69,10 +70,11 @@ function StatusBadge({ status }: { status: PuzzleStatus }) {
 // ─── Stat item ────────────────────────────────────────────────────────────────
 
 function StatItem({ value, label }: { value: number; label: string }) {
+  const C = useColors();
   return (
     <View style={styles.statItem}>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={[styles.statValue, { color: C.textPrimary }]}>{value}</Text>
+      <Text style={[styles.statLabel, { color: C.textMuted }]}>{label}</Text>
     </View>
   );
 }
@@ -82,6 +84,7 @@ function StatItem({ value, label }: { value: number; label: string }) {
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const C = useColors();
   const { data, isLoading, isError } = useTodayPuzzle();
   const { data: upcoming } = useUpcoming();
 
@@ -115,15 +118,15 @@ export default function HomeScreen() {
 
   return (
     <ScrollView
-      style={[styles.container, { paddingTop: insets.top }]}
+      style={[styles.container, { paddingTop: insets.top, backgroundColor: C.surface }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.wordmark}>Crossword{'\n'}Chronicles</Text>
+        <Text style={[styles.wordmark, { color: C.textPrimary }]}>Crossword{'\n'}Chronicles</Text>
         {isOffline && (
-          <View style={styles.offlineBadge}>
+          <View style={[styles.offlineBadge, { backgroundColor: C.textMuted }]}>
             <Text style={styles.offlineText}>Offline</Text>
           </View>
         )}
@@ -131,13 +134,13 @@ export default function HomeScreen() {
 
       {/* Today's puzzle card */}
       {isLoading ? (
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: C.white, borderColor: C.border }]}>
           <Skeleton width={width - 48} height={200} borderRadius={12} />
           <Skeleton width="70%" height={24} style={{ marginTop: 16 }} />
           <Skeleton width="90%" height={16} style={{ marginTop: 8 }} />
         </View>
       ) : puzzle ? (
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: C.white, borderColor: C.border }]}>
           <Image
             source={{ uri: puzzle.themeArtUrl }}
             style={styles.artwork}
@@ -147,12 +150,12 @@ export default function HomeScreen() {
           />
           <View style={styles.cardBody}>
             <StatusBadge status={status} />
-            <Text style={styles.themeName}>{puzzle.theme}</Text>
-            <Text style={styles.themeDesc} numberOfLines={2}>
+            <Text style={[styles.themeName, { color: C.textPrimary }]}>{puzzle.theme}</Text>
+            <Text style={[styles.themeDesc, { color: C.textMuted }]} numberOfLines={2}>
               {puzzle.themeDescription}
             </Text>
             <Pressable
-              style={styles.ctaButton}
+              style={[styles.ctaButton, { backgroundColor: C.primary }]}
               onPress={handleCTA}
               accessibilityRole="button"
               accessibilityLabel={ctaLabel}
@@ -162,42 +165,42 @@ export default function HomeScreen() {
           </View>
         </View>
       ) : (
-        <View style={[styles.card, styles.errorCard]}>
-          <Text style={styles.errorText}>Could not load today's puzzle.</Text>
+        <View style={[styles.card, styles.errorCard, { backgroundColor: C.white, borderColor: C.border }]}>
+          <Text style={[styles.errorText, { color: C.textMuted }]}>Could not load today's puzzle.</Text>
         </View>
       )}
 
       {/* Streak widget */}
-      <View style={styles.streakWidget}>
+      <View style={[styles.streakWidget, { backgroundColor: C.streakLight }]}>
         <Text style={styles.flameIcon}>🔥</Text>
         <View style={styles.streakTextBlock}>
           {currentStreak > 0 ? (
             <>
-              <Text style={styles.streakNumber}>{currentStreak}</Text>
-              <Text style={styles.streakLabel}>
+              <Text style={[styles.streakNumber, { color: C.streak }]}>{currentStreak}</Text>
+              <Text style={[styles.streakLabel, { color: C.streak }]}>
                 {currentStreak === 1 ? 'day streak' : 'day streak'}
               </Text>
             </>
           ) : (
-            <Text style={styles.streakZeroText}>Start your streak today!</Text>
+            <Text style={[styles.streakZeroText, { color: C.streak }]}>Start your streak today!</Text>
           )}
         </View>
       </View>
 
       {/* Stats row */}
-      <View style={styles.statsRow}>
+      <View style={[styles.statsRow, { backgroundColor: C.white, borderColor: C.border }]}>
         <StatItem value={completedDates.length} label="Puzzles Solved" />
-        <View style={styles.statDivider} />
+        <View style={[styles.statDivider, { backgroundColor: C.border }]} />
         <StatItem value={longestStreak} label="Best Streak" />
-        <View style={styles.statDivider} />
+        <View style={[styles.statDivider, { backgroundColor: C.border }]} />
         <StatItem value={completedDates.length} label="Days Played" />
       </View>
 
       {/* Tomorrow teaser */}
       {tomorrowTheme ? (
-        <View style={styles.teaserCard}>
-          <Text style={styles.teaserLabel}>TOMORROW</Text>
-          <Text style={styles.teaserTheme}>{tomorrowTheme}</Text>
+        <View style={[styles.teaserCard, { backgroundColor: C.white, borderColor: C.border }]}>
+          <Text style={[styles.teaserLabel, { color: C.textMuted }]}>TOMORROW</Text>
+          <Text style={[styles.teaserTheme, { color: C.textPrimary }]}>{tomorrowTheme}</Text>
         </View>
       ) : null}
     </ScrollView>

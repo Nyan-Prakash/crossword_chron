@@ -1,7 +1,7 @@
 /**
  * Full-screen puzzle modal.
  * Layout (no scroll): header → art banner → grid → clue panel → keyboard
- * PRD §4.2, §5.2, §6.2, §8.1
+ * PRD §4.2, §5.2, §6.2, §8.1, §12
  */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import {
@@ -18,6 +18,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Colors } from '@/constants/colors';
+import { useColors } from '@/hooks/useColors';
 import { CrosswordGrid } from '@/components/crossword/CrosswordGrid';
 import { CluePanel } from '@/components/crossword/CluePanel';
 import { CrosswordKeyboard } from '@/components/crossword/CrosswordKeyboard';
@@ -27,6 +28,7 @@ import { useStreakStore } from '@/stores/streak.store';
 import { usePuzzleByDate } from '@/api/hooks/usePuzzleByDate';
 import { useSaveProgress } from '@/api/mutations/useSaveProgress';
 import { getMilestone, getStreakMessage, getTodayString } from '@/lib/streak-utils';
+import { requestPermission, registerPushToken } from '@/lib/notifications';
 import type { MilestoneType } from '@/types/streak';
 
 // ─── Milestone config ─────────────────────────────────────────────────────────
@@ -50,6 +52,7 @@ export default function PuzzleScreen() {
   const { date } = useLocalSearchParams<{ date: string }>();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const C = useColors();
 
   const { data, isLoading, isError, refetch } = usePuzzleByDate(date);
   const { mutate: saveProgress } = useSaveProgress();
@@ -149,6 +152,19 @@ export default function PuzzleScreen() {
         router.replace(`/share-card/${activePuzzle.date}`);
       }, 1500);
     }
+
+    // Request push permission after FIRST puzzle completion (PRD §12.2)
+    // Best-effort — never blocks the completion flow
+    const requestNotifications = async () => {
+      const alreadyCompleted = await AsyncStorage.getItem('first_puzzle_complete');
+      if (alreadyCompleted) return;
+      await AsyncStorage.setItem('first_puzzle_complete', 'true');
+      const granted = await requestPermission();
+      if (granted) {
+        await registerPushToken();
+      }
+    };
+    void requestNotifications();
   }, [isComplete, activePuzzle, addCompletedDate, saveProgress, currentStreak]);
 
   // ── Hints ─────────────────────────────────────────────────────────────────
@@ -214,10 +230,15 @@ export default function PuzzleScreen() {
 
   if (isError && !data) {
     return (
-      <View style={[styles.center, { paddingTop: insets.top }]}>
-        <Text style={styles.errorTitle}>Puzzle unavailable</Text>
-        <Text style={styles.errorSub}>Check your connection and try again.</Text>
-        <Pressable style={styles.retryBtn} onPress={() => void refetch()}>
+      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: C.surface }]}>
+        <Text style={[styles.errorTitle, { color: C.textPrimary }]}>Puzzle unavailable</Text>
+        <Text style={[styles.errorSub, { color: C.textMuted }]}>Check your connection and try again.</Text>
+        <Pressable
+          style={[styles.retryBtn, { backgroundColor: C.primary }]}
+          onPress={() => void refetch()}
+          accessibilityRole="button"
+          accessibilityLabel="Retry loading puzzle"
+        >
           <Text style={styles.retryText}>Retry</Text>
         </Pressable>
       </View>
@@ -226,9 +247,9 @@ export default function PuzzleScreen() {
 
   if (isLoading || !activePuzzle) {
     return (
-      <View style={[styles.center, { paddingTop: insets.top }]}>
-        <ActivityIndicator size="large" color={Colors.primary} />
-        <Text style={styles.loadingText}>Loading puzzle…</Text>
+      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: C.surface }]}>
+        <ActivityIndicator size="large" color={C.primary} />
+        <Text style={[styles.loadingText, { color: C.textMuted }]}>Loading puzzle…</Text>
       </View>
     );
   }
@@ -253,9 +274,9 @@ export default function PuzzleScreen() {
   const milestoneConfig = milestone ? MILESTONE_CONFIG[milestone] : null;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: C.white }]}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: C.white, borderBottomColor: C.border }]}>
         <Pressable
           style={styles.backBtn}
           onPress={() => router.back()}
@@ -263,18 +284,18 @@ export default function PuzzleScreen() {
           accessibilityLabel="Go back"
           hitSlop={8}
         >
-          <Text style={styles.backIcon}>←</Text>
+          <Text style={[styles.backIcon, { color: C.primary }]}>←</Text>
         </Pressable>
-        <Text style={styles.headerTheme} numberOfLines={1}>
+        <Text style={[styles.headerTheme, { color: C.textPrimary }]} numberOfLines={1}>
           {activePuzzle.theme}
         </Text>
         <Pressable
           style={styles.hintBtn}
           onPress={handleHints}
           accessibilityRole="button"
-          accessibilityLabel="Open hints menu"
+          accessibilityLabel="Open hints menu — hints are free and unlimited"
         >
-          <Text style={styles.hintText}>Hint</Text>
+          <Text style={[styles.hintText, { color: C.primary }]}>Hint</Text>
         </Pressable>
       </View>
 
@@ -288,7 +309,7 @@ export default function PuzzleScreen() {
       />
 
       {/* Crossword grid */}
-      <View style={[styles.gridContainer, { height: Math.max(gridHeight, 200) }]}>
+      <View style={[styles.gridContainer, { height: Math.max(gridHeight, 200), backgroundColor: C.white }]}>
         <CrosswordGrid puzzle={activePuzzle} onCellPress={handleCellPress} />
       </View>
 

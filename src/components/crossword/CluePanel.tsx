@@ -26,6 +26,7 @@ import BottomSheet, {
 import { FlashList } from '@shopify/flash-list';
 import { usePuzzleStore } from '@/stores/puzzle.store';
 import { Colors } from '@/constants/colors';
+import { useColors } from '@/hooks/useColors';
 import { Layout } from '@/constants/layout';
 import type { PuzzleClue } from '@/types/puzzle';
 
@@ -60,8 +61,12 @@ const ClueRow = React.memo(function ClueRow({ clue, isActive, isComplete, onPres
     <Pressable
       onPress={() => onPress(clue)}
       accessibilityRole="button"
-      accessibilityLabel={`${clue.number} ${clue.direction}: ${clue.text}`}
-      style={[styles.clueRow, isActive && styles.clueRowActive]}
+      accessibilityLabel={`${clue.number} ${clue.direction}: ${clue.text}${isComplete ? ', completed' : ''}`}
+      accessibilityState={{ checked: isComplete }}
+      style={[
+        styles.clueRow,
+        isActive && styles.clueRowActive,
+      ]}
     >
       <Text
         style={[
@@ -117,6 +122,7 @@ export function CluePanel(): React.ReactElement | null {
   const activeWordId = usePuzzleStore((s) => s.activeWordId);
   const activeDirection = usePuzzleStore((s) => s.activeDirection);
   const selectCell = usePuzzleStore((s) => s.selectCell);
+  const C = useColors();
 
   const sheetRef = useRef<BottomSheet>(null);
   const snapPoints = useMemo(() => ['60%', '90%'], []);
@@ -194,14 +200,14 @@ export function CluePanel(): React.ReactElement | null {
   return (
     <>
       {/* ── Always-visible panel ── */}
-      <View style={styles.panel}>
+      <View style={[styles.panel, { backgroundColor: C.white, borderColor: C.border }]}>
         <View style={styles.panelLeft}>
-          <Text style={styles.clueNumberLabel} numberOfLines={1} allowFontScaling={false}>
+          <Text style={[styles.clueNumberLabel, { color: C.primary }]} numberOfLines={1} allowFontScaling={false}>
             {clueNumber ? `${clueNumber} ${directionText}` : ''}
           </Text>
         </View>
         <View style={styles.panelCenter}>
-          <Text style={styles.clueText} numberOfLines={1} allowFontScaling={false}>
+          <Text style={[styles.clueText, { color: C.textPrimary }]} numberOfLines={1} allowFontScaling={false}>
             {clueText}
           </Text>
         </View>
@@ -211,7 +217,7 @@ export function CluePanel(): React.ReactElement | null {
           accessibilityLabel="Open clue list"
           style={styles.chevronButton}
         >
-          <Text style={styles.chevron} allowFontScaling={false}>
+          <Text style={[styles.chevron, { color: C.textMuted }]} allowFontScaling={false}>
             ›
           </Text>
         </Pressable>
@@ -224,12 +230,12 @@ export function CluePanel(): React.ReactElement | null {
         snapPoints={snapPoints}
         enablePanDownToClose
         backdropComponent={renderBackdrop}
-        backgroundStyle={styles.sheetBackground}
-        handleIndicatorStyle={styles.sheetHandle}
+        backgroundStyle={[styles.sheetBackground, { backgroundColor: C.white }]}
+        handleIndicatorStyle={[styles.sheetHandle, { backgroundColor: C.border }]}
       >
         <BottomSheetView style={styles.sheetContent}>
-          <View style={styles.sheetHeader}>
-            <Text style={styles.sheetTitle} allowFontScaling={false}>
+          <View style={[styles.sheetHeader, { borderColor: C.border }]}>
+            <Text style={[styles.sheetTitle, { color: C.textPrimary }]} allowFontScaling={false}>
               Clues
             </Text>
             <Pressable
@@ -238,7 +244,7 @@ export function CluePanel(): React.ReactElement | null {
               accessibilityLabel="Close clue list"
               style={styles.closeButton}
             >
-              <Text style={styles.closeButtonText} allowFontScaling={false}>
+              <Text style={[styles.closeButtonText, { color: C.textMuted }]} allowFontScaling={false}>
                 ✕
               </Text>
             </Pressable>

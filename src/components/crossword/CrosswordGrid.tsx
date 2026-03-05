@@ -8,11 +8,12 @@
  * know whether they are selected / in the active word.
  *
  * The selected cell pulses with a subtle scale animation (UI thread worklet).
+ * Animation is skipped when the system reduceMotion setting is enabled.
  *
- * PRD §5.2, §13.3
+ * PRD §5.2, §8.2, §13.3
  */
 import React, { useCallback } from 'react';
-import { View, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, useWindowDimensions, AccessibilityInfo } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -49,14 +50,20 @@ interface SelectedCellOverlayProps {
 
 function SelectedCellOverlay({ cellSize, row, col }: SelectedCellOverlayProps): React.ReactElement {
   const scale = useSharedValue(1);
+  const [reduceMotion, setReduceMotion] = React.useState(false);
 
   React.useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
+  }, []);
+
+  React.useEffect(() => {
+    if (reduceMotion) return;
     scale.value = withSequence(
       withTiming(1.05, { duration: 80, easing: Easing.out(Easing.quad) }),
       withTiming(1.0, { duration: 80, easing: Easing.in(Easing.quad) }),
     );
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [row, col]);
+  }, [row, col, reduceMotion]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],

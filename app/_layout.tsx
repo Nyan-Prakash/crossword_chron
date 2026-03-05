@@ -1,9 +1,9 @@
 /**
  * Root layout — initialises device ID, loads fonts, holds splash screen,
- * checks onboarding state, and sets up global providers.
- * expo-router entry point.
+ * checks onboarding state, sets up global providers, and wires up push
+ * notification deep-link handler.
  *
- * PRD §3.1, §11.1
+ * PRD §3.1, §11.1, §12
  */
 import { useEffect } from 'react';
 import { Stack, router } from 'expo-router';
@@ -11,8 +11,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
+import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useDeviceStore } from '@/stores/device.store';
+import { handleNotificationTap } from '@/lib/notifications';
 
 // Prevent the splash screen from auto-hiding before we are ready.
 SplashScreen.preventAutoHideAsync();
@@ -56,6 +58,14 @@ export default function RootLayout() {
 
     void run();
   }, [isInitialised, fontsLoaded, fontError]);
+
+  // Step 3: Wire up notification tap deep-links (PRD §12.2)
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener(
+      handleNotificationTap
+    );
+    return () => sub.remove();
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

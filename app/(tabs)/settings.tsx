@@ -21,6 +21,7 @@ import * as Sharing from 'expo-sharing';
 import { Colors } from '@/constants/colors';
 import { useSettingsStore, type FontSize } from '@/stores/settings.store';
 import { useDeviceStore } from '@/stores/device.store';
+import { useColors } from '@/hooks/useColors';
 import { apiClient } from '@/api/client';
 
 // ─── Row component ────────────────────────────────────────────────────────────
@@ -35,17 +36,18 @@ interface RowProps {
 }
 
 function Row({ label, accessibilityLabel, right, onPress, first, last }: RowProps) {
+  const C = useColors();
   const inner = (
     <View
       style={[
         styles.row,
         first && styles.rowFirst,
         last && styles.rowLast,
-        !last && styles.rowBorder,
+        !last && { ...styles.rowBorder, borderBottomColor: C.border },
       ]}
     >
-      <Text style={styles.rowLabel}>{label}</Text>
-      {right ?? (onPress ? <Text style={styles.rowChevron}>›</Text> : null)}
+      <Text style={[styles.rowLabel, { color: C.textPrimary }]}>{label}</Text>
+      {right ?? (onPress ? <Text style={[styles.rowChevron, { color: C.textMuted }]}>›</Text> : null)}
     </View>
   );
 
@@ -67,10 +69,11 @@ function Row({ label, accessibilityLabel, right, onPress, first, last }: RowProp
 // ─── Section wrapper ──────────────────────────────────────────────────────────
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const C = useColors();
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      <View style={styles.sectionCard}>{children}</View>
+      <Text style={[styles.sectionTitle, { color: C.textMuted }]}>{title}</Text>
+      <View style={[styles.sectionCard, { backgroundColor: C.white, borderColor: C.border }]}>{children}</View>
     </View>
   );
 }
@@ -87,19 +90,28 @@ const FONT_SIZES: { key: FontSize; label: string }[] = [
 function FontSizeControl() {
   const fontSize = useSettingsStore((s) => s.fontSize);
   const setFontSize = useSettingsStore((s) => s.setFontSize);
+  const C = useColors();
 
   return (
     <View style={styles.segmentRow}>
       {FONT_SIZES.map(({ key, label }) => (
         <Pressable
           key={key}
-          style={[styles.segment, fontSize === key && styles.segmentActive]}
+          style={[
+            styles.segment,
+            { backgroundColor: C.surface, borderColor: C.border },
+            fontSize === key && { backgroundColor: C.primary, borderColor: C.primary },
+          ]}
           onPress={() => setFontSize(key)}
           accessibilityRole="radio"
           accessibilityLabel={`Font size ${label}`}
           accessibilityState={{ selected: fontSize === key }}
         >
-          <Text style={[styles.segmentLabel, fontSize === key && styles.segmentLabelActive]}>
+          <Text style={[
+            styles.segmentLabel,
+            { color: C.textMuted },
+            fontSize === key && styles.segmentLabelActive,
+          ]}>
             {label}
           </Text>
         </Pressable>
@@ -112,6 +124,7 @@ function FontSizeControl() {
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
+  const C = useColors();
   const highContrast = useSettingsStore((s) => s.highContrast);
   const isDarkMode = useSettingsStore((s) => s.isDarkMode);
   const notificationsEnabled = useSettingsStore((s) => s.notificationsEnabled);
@@ -171,16 +184,16 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView
-      style={[styles.container, { paddingTop: insets.top }]}
+      style={[styles.container, { paddingTop: insets.top, backgroundColor: C.surface }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.pageTitle}>Settings</Text>
+      <Text style={[styles.pageTitle, { color: C.textPrimary }]}>Settings</Text>
 
       {/* Display */}
       <Section title="Display">
         <Row label="Font Size" first />
-        <View style={styles.fontSizeRow}>
+        <View style={[styles.fontSizeRow, { borderBottomColor: C.border }]}>
           <FontSizeControl />
         </View>
         <Row
@@ -189,7 +202,7 @@ export default function SettingsScreen() {
             <Switch
               value={highContrast}
               onValueChange={setHighContrast}
-              trackColor={{ true: Colors.primary }}
+              trackColor={{ true: C.primary }}
               accessibilityLabel="Toggle high contrast mode"
             />
           }
@@ -201,7 +214,7 @@ export default function SettingsScreen() {
             <Switch
               value={isDarkMode}
               onValueChange={setDarkMode}
-              trackColor={{ true: Colors.primary }}
+              trackColor={{ true: C.primary }}
               accessibilityLabel="Toggle dark mode"
             />
           }
@@ -218,7 +231,7 @@ export default function SettingsScreen() {
             <Switch
               value={notificationsEnabled}
               onValueChange={(v) => { void handleNotificationsToggle(v); }}
-              trackColor={{ true: Colors.primary }}
+              trackColor={{ true: C.primary }}
               accessibilityLabel="Toggle daily puzzle notifications"
             />
           }
@@ -243,7 +256,7 @@ export default function SettingsScreen() {
         <Row
           label="Version"
           last
-          right={<Text style={styles.versionText}>{appVersion}</Text>}
+          right={<Text style={[styles.versionText, { color: C.textMuted }]}>{appVersion}</Text>}
         />
       </Section>
     </ScrollView>

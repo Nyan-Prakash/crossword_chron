@@ -21,6 +21,7 @@ import { z } from 'zod';
 import { Colors } from '@/constants/colors';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useStreakStore } from '@/stores/streak.store';
+import { useColors } from '@/hooks/useColors';
 import { apiClient } from '@/api/client';
 import { format, subDays } from 'date-fns';
 
@@ -86,6 +87,7 @@ const ArchiveItem = React.memo(function ArchiveItem({
   mode,
   cellSize,
 }: ArchiveItemProps) {
+  const C = useColors();
   const handlePress = () => {
     router.push(`/puzzle/${item.date}`);
   };
@@ -123,7 +125,7 @@ const ArchiveItem = React.memo(function ArchiveItem({
   // List mode
   return (
     <Pressable
-      style={styles.listRow}
+      style={[styles.listRow, { backgroundColor: C.white, borderColor: C.border }]}
       onPress={handlePress}
       accessibilityRole="button"
       accessibilityLabel={`${item.theme || item.date} puzzle${isCompleted ? ', completed' : ''}`}
@@ -136,18 +138,18 @@ const ArchiveItem = React.memo(function ArchiveItem({
           transition={150}
         />
       ) : (
-        <View style={[styles.listThumb, styles.calCellFallback]} />
+        <View style={[styles.listThumb, { backgroundColor: C.border }]} />
       )}
       <View style={styles.listInfo}>
-        <Text style={styles.listTheme} numberOfLines={1}>
+        <Text style={[styles.listTheme, { color: C.textPrimary }]} numberOfLines={1}>
           {item.theme || '—'}
         </Text>
-        <Text style={styles.listDate}>{item.date}</Text>
+        <Text style={[styles.listDate, { color: C.textMuted }]}>{item.date}</Text>
       </View>
       {isCompleted ? (
-        <Text style={styles.listCheck}>✓</Text>
+        <Text style={[styles.listCheck, { color: C.correct }]}>✓</Text>
       ) : (
-        <Text style={styles.listArrow}>›</Text>
+        <Text style={[styles.listArrow, { color: C.textMuted }]}>›</Text>
       )}
     </Pressable>
   );
@@ -158,6 +160,7 @@ const ArchiveItem = React.memo(function ArchiveItem({
 export default function ArchiveScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const C = useColors();
   const completedDates = useStreakStore((s) => s.completedDates);
   const completedSet = useMemo(() => new Set(completedDates), [completedDates]);
 
@@ -192,21 +195,30 @@ export default function ArchiveScreen() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: C.surface }]}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.title}>Archive</Text>
+        <Text style={[styles.title, { color: C.textPrimary }]}>Archive</Text>
         <View style={styles.toggleRow}>
           {(['calendar', 'list'] as ViewMode[]).map((m) => (
             <Pressable
               key={m}
-              style={[styles.toggleBtn, mode === m && styles.toggleBtnActive]}
+              style={[
+                styles.toggleBtn,
+                { backgroundColor: C.white, borderColor: C.border },
+                mode === m && { backgroundColor: C.primary, borderColor: C.primary },
+              ]}
               onPress={() => setMode(m)}
               accessibilityRole="button"
               accessibilityLabel={`Switch to ${m} view`}
+              accessibilityState={{ selected: mode === m }}
             >
               <Text
-                style={[styles.toggleLabel, mode === m && styles.toggleLabelActive]}
+                style={[
+                  styles.toggleLabel,
+                  { color: C.textMuted },
+                  mode === m && styles.toggleLabelActive,
+                ]}
               >
                 {m === 'calendar' ? '⊞ Grid' : '☰ List'}
               </Text>
@@ -215,7 +227,7 @@ export default function ArchiveScreen() {
         </View>
       </View>
 
-      <Text style={styles.freeNote}>All puzzles free · No limits · No sign-in</Text>
+      <Text style={[styles.freeNote, { color: C.textMuted }]}>All puzzles free · No limits · No sign-in</Text>
 
       {isLoading ? (
         <View style={styles.skeletonGrid}>
@@ -239,7 +251,7 @@ export default function ArchiveScreen() {
           onEndReachedThreshold={0.4}
           ListFooterComponent={
             isFetchingNextPage ? (
-              <ActivityIndicator color={Colors.primary} style={{ marginVertical: 16 }} />
+              <ActivityIndicator color={C.primary} style={{ marginVertical: 16 }} />
             ) : null
           }
         />

@@ -3,11 +3,12 @@
  *
  * Props: width, height, borderRadius
  * Uses react-native-reanimated for UI-thread shimmer animation.
+ * When reduceMotion is enabled, shows a static grey placeholder (no shimmer).
  *
- * PRD §13
+ * PRD §8.2, §13
  */
-import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, View, AccessibilityInfo } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -35,8 +36,17 @@ export function Skeleton({
   style,
 }: SkeletonProps): React.ReactElement {
   const opacity = useSharedValue(1);
+  const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
+  }, []);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      opacity.value = 0.6; // static grey — no animation
+      return;
+    }
     opacity.value = withRepeat(
       withSequence(
         withTiming(0.4, { duration: 700, easing: Easing.inOut(Easing.ease) }),
@@ -46,7 +56,7 @@ export function Skeleton({
       false,
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [reduceMotion]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,

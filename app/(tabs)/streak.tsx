@@ -16,6 +16,7 @@ import { router } from 'expo-router';
 import { format, subDays, parseISO } from 'date-fns';
 import { Colors } from '@/constants/colors';
 import { useStreakStore } from '@/stores/streak.store';
+import { useColors } from '@/hooks/useColors';
 import { getStreakMessage, getMilestone } from '@/lib/streak-utils';
 import type { MilestoneType } from '@/types/streak';
 
@@ -74,6 +75,7 @@ interface RecentRowProps {
 }
 
 function RecentRow({ date }: RecentRowProps) {
+  const C = useColors();
   const label = useMemo(() => {
     try {
       return format(parseISO(date), 'MMM d, yyyy');
@@ -84,13 +86,13 @@ function RecentRow({ date }: RecentRowProps) {
 
   return (
     <Pressable
-      style={styles.recentRow}
+      style={[styles.recentRow, { borderBottomColor: C.border }]}
       onPress={() => router.push(`/puzzle/${date}`)}
       accessibilityRole="button"
       accessibilityLabel={`Open puzzle for ${label}`}
     >
-      <Text style={styles.recentDate}>{label}</Text>
-      <Text style={styles.recentArrow}>›</Text>
+      <Text style={[styles.recentDate, { color: C.textPrimary }]}>{label}</Text>
+      <Text style={[styles.recentArrow, { color: C.textMuted }]}>›</Text>
     </Pressable>
   );
 }
@@ -100,6 +102,7 @@ function RecentRow({ date }: RecentRowProps) {
 export default function StreakScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const C = useColors();
   const currentStreak = useStreakStore((s) => s.currentStreak);
   const longestStreak = useStreakStore((s) => s.longestStreak);
   const completedDates = useStreakStore((s) => s.completedDates);
@@ -134,7 +137,7 @@ export default function StreakScreen() {
 
   return (
     <ScrollView
-      style={[styles.container, { paddingTop: insets.top }]}
+      style={[styles.container, { paddingTop: insets.top, backgroundColor: C.surface }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
@@ -143,45 +146,45 @@ export default function StreakScreen() {
         <Text style={styles.flameIcon}>🔥</Text>
         {currentStreak > 0 ? (
           <>
-            <Text style={styles.streakNumber}>{currentStreak}</Text>
-            <Text style={styles.streakUnit}>
+            <Text style={[styles.streakNumber, { color: C.streak }]}>{currentStreak}</Text>
+            <Text style={[styles.streakUnit, { color: C.streak }]}>
               {currentStreak === 1 ? 'day' : 'days'} in a row
             </Text>
           </>
         ) : (
-          <Text style={styles.emptyHero}>Play today to start your streak!</Text>
+          <Text style={[styles.emptyHero, { color: C.textMuted }]}>Play today to start your streak!</Text>
         )}
         {milestone ? (
-          <View style={styles.milestoneBadge}>
-            <Text style={styles.milestoneText}>{MILESTONE_LABELS[milestone]}</Text>
+          <View style={[styles.milestoneBadge, { backgroundColor: C.streakLight }]}>
+            <Text style={[styles.milestoneText, { color: C.streak }]}>{MILESTONE_LABELS[milestone]}</Text>
           </View>
         ) : null}
-        <Text style={styles.streakMessage}>{streakMessage}</Text>
+        <Text style={[styles.streakMessage, { color: C.textMuted }]}>{streakMessage}</Text>
       </View>
 
       {/* Stats row */}
-      <View style={styles.statsRow}>
+      <View style={[styles.statsRow, { backgroundColor: C.white, borderColor: C.border }]}>
         <View style={styles.statItem}>
-          <Text style={styles.statValue}>{currentStreak}</Text>
-          <Text style={styles.statLabel}>Current{'\n'}Streak</Text>
+          <Text style={[styles.statValue, { color: C.textPrimary }]}>{currentStreak}</Text>
+          <Text style={[styles.statLabel, { color: C.textMuted }]}>Current{'\n'}Streak</Text>
         </View>
-        <View style={styles.statDivider} />
+        <View style={[styles.statDivider, { backgroundColor: C.border }]} />
         <View style={styles.statItem}>
-          <Text style={styles.statValue}>{longestStreak}</Text>
-          <Text style={styles.statLabel}>Longest{'\n'}Streak</Text>
+          <Text style={[styles.statValue, { color: C.textPrimary }]}>{longestStreak}</Text>
+          <Text style={[styles.statLabel, { color: C.textMuted }]}>Longest{'\n'}Streak</Text>
         </View>
-        <View style={styles.statDivider} />
+        <View style={[styles.statDivider, { backgroundColor: C.border }]} />
         <View style={styles.statItem}>
-          <Text style={styles.statValue}>{totalSolved}</Text>
-          <Text style={styles.statLabel}>Total{'\n'}Solved</Text>
+          <Text style={[styles.statValue, { color: C.textPrimary }]}>{totalSolved}</Text>
+          <Text style={[styles.statLabel, { color: C.textMuted }]}>Total{'\n'}Solved</Text>
         </View>
       </View>
 
       {/* 90-day heatmap */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Last 90 Days</Text>
+      <View style={[styles.section, { backgroundColor: C.white, borderColor: C.border }]}>
+        <Text style={[styles.sectionTitle, { color: C.textPrimary }]}>Last 90 Days</Text>
         {isEmpty ? (
-          <Text style={styles.emptyState}>
+          <Text style={[styles.emptyState, { color: C.textMuted }]}>
             Your completed puzzles will appear here.
           </Text>
         ) : (
@@ -198,18 +201,18 @@ export default function StreakScreen() {
           </View>
         )}
         <View style={styles.heatmapLegend}>
-          <View style={[styles.legendDot, { backgroundColor: Colors.border }]} />
-          <Text style={styles.legendText}>Not played</Text>
-          <View style={[styles.legendDot, { backgroundColor: Colors.primary }]} />
-          <Text style={styles.legendText}>Completed</Text>
+          <View style={[styles.legendDot, { backgroundColor: C.border }]} />
+          <Text style={[styles.legendText, { color: C.textMuted }]}>Not played</Text>
+          <View style={[styles.legendDot, { backgroundColor: C.primary }]} />
+          <Text style={[styles.legendText, { color: C.textMuted }]}>Completed</Text>
         </View>
       </View>
 
       {/* Recent completions */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Recent Completions</Text>
+      <View style={[styles.section, { backgroundColor: C.white, borderColor: C.border }]}>
+        <Text style={[styles.sectionTitle, { color: C.textPrimary }]}>Recent Completions</Text>
         {recentSeven.length === 0 ? (
-          <Text style={styles.emptyState}>
+          <Text style={[styles.emptyState, { color: C.textMuted }]}>
             Play your first puzzle to start your streak!
           </Text>
         ) : (
