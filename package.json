@@ -21,6 +21,7 @@
     "date-fns": "^4.1.0",
     "expo": "~55.0.4",
     "expo-application": "^55.0.8",
+    "expo-clipboard": "~55.0.8",
     "expo-crypto": "~55.0.8",
     "expo-dev-client": "~55.0.11",
     "expo-font": "^55.0.4",
