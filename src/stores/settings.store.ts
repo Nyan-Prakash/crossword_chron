@@ -15,11 +15,13 @@ interface SettingsState {
   highContrast: boolean;
   isDarkMode: boolean;
   notificationsEnabled: boolean;
+  largeKeyboard: boolean;
 
   setFontSize: (size: FontSize) => void;
   setHighContrast: (value: boolean) => void;
   setDarkMode: (value: boolean) => void;
   setNotificationsEnabled: (value: boolean) => void;
+  setLargeKeyboard: (value: boolean) => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -29,11 +31,13 @@ export const useSettingsStore = create<SettingsState>()(
       highContrast: false,
       isDarkMode: false,
       notificationsEnabled: true,
+      largeKeyboard: false,
 
       setFontSize: (size) => set({ fontSize: size }),
       setHighContrast: (value) => set({ highContrast: value }),
       setDarkMode: (value) => set({ isDarkMode: value }),
       setNotificationsEnabled: (value) => set({ notificationsEnabled: value }),
+      setLargeKeyboard: (value) => set({ largeKeyboard: value }),
     }),
     {
       name: 'settings',

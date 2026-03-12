@@ -1,5 +1,6 @@
 /**
  * Streak Tab — Streak hero, stats row, 90-day heatmap, recent completions.
+ * Warmer, more celebratory design with encouraging language.
  * PRD §4.2, §6.3
  */
 import React, { useMemo } from 'react';
@@ -27,13 +28,13 @@ import type { MilestoneType } from '@/types/streak';
 // ─── Milestone badge config ───────────────────────────────────────────────────
 
 const MILESTONE_LABELS: Record<MilestoneType, string> = {
-  3:   '🔥 3-Day',
-  7:   '🌟 1 Week',
-  14:  '⭐ 2 Weeks',
-  30:  '🏆 30 Days',
-  60:  '💎 60 Days',
-  100: '🎯 100 Days',
-  365: '👑 Year One',
+  3:   '3-Day Streak',
+  7:   '1 Week',
+  14:  '2 Weeks',
+  30:  '30 Days',
+  60:  '60 Days',
+  100: '100 Days',
+  365: 'Year One',
 };
 
 // ─── Heatmap cell ─────────────────────────────────────────────────────────────
@@ -63,7 +64,7 @@ const HeatmapCell = React.memo(function HeatmapCell({
           backgroundColor: isCompleted ? C.primary : C.borderLight,
           borderWidth: isToday ? 2 : 0,
           borderColor: isToday ? C.streakText : 'transparent',
-          opacity: isCompleted ? 1 : 0.5,
+          opacity: isCompleted ? 1 : 0.4,
         },
       ]}
       accessibilityLabel={`${date}${isCompleted ? ', completed' : ''}`}
@@ -81,7 +82,7 @@ function RecentRow({ date }: RecentRowProps) {
   const C = useColors();
   const label = useMemo(() => {
     try {
-      return format(parseISO(date), 'MMM d, yyyy');
+      return format(parseISO(date), 'EEEE, MMM d');
     } catch {
       return date;
     }
@@ -144,31 +145,35 @@ export default function StreakScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* Hero */}
-      <View style={styles.hero}>
-        <AppText style={styles.flameEmoji}>🔥</AppText>
+      {/* Title */}
+      <AppText variant="title" style={{ paddingTop: spacing['5'] }}>
+        Your Streak
+      </AppText>
+
+      {/* Hero — warm streak display */}
+      <View style={[styles.hero, { backgroundColor: C.streakBg, borderColor: C.streakBorder }]}>
         {currentStreak > 0 ? (
           <>
             <AppText variant="streakHero" style={{ color: C.streakText }}>
               {currentStreak}
             </AppText>
-            <AppText variant="bodyLg" style={{ color: C.streakText, fontWeight: '600', fontSize: 20 }}>
-              {currentStreak === 1 ? 'day' : 'days'} in a row
+            <AppText variant="h2" style={{ color: C.streakText }}>
+              {currentStreak === 1 ? 'day in a row' : 'days in a row'}
             </AppText>
           </>
         ) : (
           <AppText variant="h2" color="textSecondary" align="center" style={{ marginTop: spacing['2'] }}>
-            Play today to start your streak!
+            Play today to start{'\n'}your streak!
           </AppText>
         )}
         {milestone ? (
           <Badge
             label={MILESTONE_LABELS[milestone]}
             variant="streak"
-            style={{ marginTop: spacing['2'] }}
+            style={{ marginTop: spacing['3'] }}
           />
         ) : null}
-        <AppText variant="body" color="textSecondary" align="center" style={{ marginTop: spacing['2'], paddingHorizontal: spacing['6'] }}>
+        <AppText variant="body" color="textSecondary" align="center" style={{ marginTop: spacing['3'], paddingHorizontal: spacing['4'] }}>
           {streakMessage}
         </AppText>
       </View>
@@ -186,7 +191,7 @@ export default function StreakScreen() {
           <View style={styles.statItem}>
             <AppText variant="h1">{longestStreak}</AppText>
             <AppText variant="caption" color="textSecondary" align="center" style={{ marginTop: spacing['1'] }}>
-              Longest{'\n'}Streak
+              Personal{'\n'}Best
             </AppText>
           </View>
           <View style={[styles.statDivider, { backgroundColor: C.borderLight }]} />
@@ -201,7 +206,10 @@ export default function StreakScreen() {
 
       {/* 90-day heatmap */}
       <AppCard>
-        <AppText variant="h3">Last 90 Days</AppText>
+        <AppText variant="h3">Your Last 90 Days</AppText>
+        <AppText variant="caption" color="textSecondary" style={{ marginTop: spacing['1'] }}>
+          Every filled square is a puzzle you conquered.
+        </AppText>
         {isEmpty ? (
           <AppText variant="body" color="textSecondary" align="center" style={{ paddingVertical: spacing['4'] }}>
             Your completed puzzles will appear here.
@@ -232,7 +240,7 @@ export default function StreakScreen() {
         <AppText variant="h3">Recent Completions</AppText>
         {recentSeven.length === 0 ? (
           <AppText variant="body" color="textSecondary" align="center" style={{ paddingVertical: spacing['4'] }}>
-            Play your first puzzle to start your streak!
+            Complete your first puzzle to see it here!
           </AppText>
         ) : (
           <>
@@ -257,10 +265,10 @@ const styles = StyleSheet.create({
   hero: {
     alignItems: 'center',
     paddingVertical: spacing['8'],
+    paddingHorizontal: spacing['5'],
     gap: spacing['1'],
-  },
-  flameEmoji: {
-    fontSize: 48,
+    borderRadius: radius.xl,
+    borderWidth: 1,
   },
   statsRow: {
     flexDirection: 'row',
@@ -281,7 +289,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   heatCell: {
-    borderRadius: 3,
+    borderRadius: 4,
   },
   heatmapLegend: {
     flexDirection: 'row',
@@ -291,7 +299,7 @@ const styles = StyleSheet.create({
   legendDot: {
     width: 12,
     height: 12,
-    borderRadius: 2,
+    borderRadius: 3,
   },
   recentRow: {
     flexDirection: 'row',

@@ -5,12 +5,12 @@
  * PRD §9.1
  */
 import { z } from 'zod';
-import { getDeviceId } from '@/lib/device';
+import { getDeviceId, getOrCreateDeviceId } from '@/lib/device';
 
 const BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ??
   (__DEV__
-    ? 'http://192.168.11.72:3000/v1'
+    ? 'http://localhost:3000/v1'
     : 'https://api.crosswordchronicles.com/v1');
 
 export class ApiError extends Error {
@@ -28,11 +28,15 @@ async function request<T>(
   options: RequestInit = {},
   schema?: z.ZodType<T>
 ): Promise<T> {
-  const deviceId = await getDeviceId();
+  // Always ensure we have a device ID — create one if it doesn't exist yet
+  let deviceId = await getDeviceId();
+  if (!deviceId) {
+    deviceId = await getOrCreateDeviceId();
+  }
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    ...(deviceId ? { 'X-Device-ID': deviceId } : {}),
+    'X-Device-ID': deviceId,
     ...(options.headers as Record<string, string> | undefined),
   };
 

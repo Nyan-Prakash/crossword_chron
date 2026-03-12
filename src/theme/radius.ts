@@ -1,17 +1,19 @@
 /**
  * Crossword Chronicles — Border Radius Tokens
+ *
+ * Slightly more rounded for a friendlier, more approachable feel.
  */
 export const radius = {
-  /** 4pt — subtle rounding (keyboard keys) */
-  sm: 4,
-  /** 8pt — standard rounding (badges, tags) */
-  md: 8,
-  /** 12pt — card rounding */
-  lg: 12,
-  /** 16pt — prominent cards */
-  xl: 16,
-  /** 24pt — pills, modals */
-  '2xl': 24,
+  /** 5pt — subtle rounding (keyboard keys) */
+  sm: 5,
+  /** 10pt — standard rounding (badges, tags) */
+  md: 10,
+  /** 14pt — card rounding */
+  lg: 14,
+  /** 18pt — prominent cards, settings rows */
+  xl: 18,
+  /** 26pt — pills, modals */
+  '2xl': 26,
   /** Fully round */
   full: 9999,
 } as const;

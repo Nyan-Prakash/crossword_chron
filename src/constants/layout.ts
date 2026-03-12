@@ -6,11 +6,20 @@ export const Layout = {
   /** Minimum touch target for all interactive elements (pt) — WCAG AA */
   MIN_TOUCH_TARGET: 48,
 
-  /** Minimum cell size for an 11×11 grid (pt) */
-  MIN_CELL_SIZE_11: 32,
+  /** Minimum cell size for small grids (5×5 – 10×10) */
+  MIN_CELL_SIZE_SMALL: 36,
 
-  /** Minimum cell size for a 15×15 grid (pt) */
-  MIN_CELL_SIZE_15: 26,
+  /** Minimum cell size for medium grids (11×11 – 13×13) */
+  MIN_CELL_SIZE_MEDIUM: 28,
+
+  /** Minimum cell size for large grids (14×14 – 16×16) */
+  MIN_CELL_SIZE_LARGE: 22,
+
+  /** @deprecated Use MIN_CELL_SIZE_MEDIUM — kept for back-compat */
+  MIN_CELL_SIZE_11: 28,
+
+  /** @deprecated Use MIN_CELL_SIZE_LARGE — kept for back-compat */
+  MIN_CELL_SIZE_15: 22,
 
   /** Horizontal padding around the crossword grid (pt) */
   GRID_PADDING: 16,
@@ -23,3 +32,13 @@ export const Layout = {
 } as const;
 
 export type LayoutKey = keyof typeof Layout;
+
+/**
+ * Returns the minimum cell size for a given grid dimension.
+ * Supports any grid size from 8–16.
+ */
+export function getMinCellSize(gridSize: number): number {
+  if (gridSize <= 10) return Layout.MIN_CELL_SIZE_SMALL;
+  if (gridSize <= 13) return Layout.MIN_CELL_SIZE_MEDIUM;
+  return Layout.MIN_CELL_SIZE_LARGE;
+}

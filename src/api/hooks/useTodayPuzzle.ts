@@ -8,13 +8,17 @@ import { useQuery } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiClient } from '@/api/client';
 import { PuzzleWithProgressSchema } from '@/api/schemas';
+import { useDeviceStore } from '@/stores/device.store';
 import type { PuzzleWithProgress } from '@/types/puzzle';
 
 const OFFLINE_KEY = 'offline:puzzle:today';
 
 export function useTodayPuzzle() {
+  const isInitialised = useDeviceStore((s) => s.isInitialised);
+
   return useQuery<PuzzleWithProgress>({
     queryKey: ['puzzle', 'today'],
+    enabled: isInitialised,
     queryFn: async () => {
       try {
         const data = await apiClient.get('/puzzles/today', PuzzleWithProgressSchema);

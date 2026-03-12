@@ -1,6 +1,6 @@
 /**
  * Welcome screen — first-launch only, 1 screen, skippable.
- * Shows today's theme artwork with a gradient overlay.
+ * Shows today's theme artwork with a warm gradient overlay.
  * PRD §4.2: No input required, < 5 seconds, tap anywhere to skip.
  */
 import React, { useCallback } from 'react';
@@ -40,7 +40,7 @@ export default function WelcomeScreen() {
       accessibilityRole="button"
       accessibilityLabel="Skip onboarding and play today's puzzle"
     >
-      {/* Background: artwork or gradient */}
+      {/* Background: artwork or warm gradient */}
       {themeArtUrl ? (
         <Image
           source={{ uri: themeArtUrl }}
@@ -51,14 +51,14 @@ export default function WelcomeScreen() {
         />
       ) : (
         <LinearGradient
-          colors={['#0D1117', '#1B3A6B', '#0969DA']}
+          colors={['#2D2019', '#5C2434', '#7B2D3B']}
           style={StyleSheet.absoluteFillObject}
         />
       )}
 
-      {/* Dark scrim */}
+      {/* Warm dark scrim */}
       <LinearGradient
-        colors={['rgba(0,0,0,0.2)', 'rgba(0,0,0,0.75)']}
+        colors={['rgba(45,32,25,0.15)', 'rgba(45,32,25,0.75)']}
         style={StyleSheet.absoluteFillObject}
       />
 
@@ -69,7 +69,7 @@ export default function WelcomeScreen() {
         )}
 
         <Text style={styles.title}>Crossword{'\n'}Chronicles</Text>
-        <Text style={styles.tagline}>A new crossword every morning.</Text>
+        <Text style={styles.tagline}>A new crossword every morning.{'\n'}Always free. Always fun.</Text>
 
         {data?.puzzle.theme ? (
           <View style={styles.themeBadge}>
@@ -82,9 +82,9 @@ export default function WelcomeScreen() {
       {/* CTA */}
       <View style={styles.ctaWrapper} pointerEvents="none">
         <View style={styles.cta}>
-          <Text style={styles.ctaText}>Play Today's Puzzle</Text>
+          <Text style={styles.ctaText}>Let's Get Started</Text>
         </View>
-        <Text style={styles.skipHint}>Tap anywhere to skip</Text>
+        <Text style={styles.skipHint}>Tap anywhere to begin</Text>
       </View>
     </Pressable>
   );
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: 36,
     paddingTop: 80,
   },
   loader: {
@@ -107,18 +107,19 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 48,
+    fontSize: 50,
     color: LightColors.white,
     textAlign: 'center',
-    lineHeight: 54,
+    lineHeight: 56,
     letterSpacing: 0.5,
   },
   tagline: {
-    fontSize: 20,
+    fontSize: 19,
     color: 'rgba(255,255,255,0.80)',
     marginTop: spacing['4'],
     textAlign: 'center',
     letterSpacing: 0.2,
+    lineHeight: 28,
   },
   themeBadge: {
     marginTop: spacing['8'],
@@ -131,37 +132,37 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.20)',
   },
   todayLabel: {
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 2,
-    color: 'rgba(255,255,255,0.60)',
+    color: 'rgba(255,255,255,0.55)',
     fontWeight: '600',
     marginBottom: 6,
   },
   themeName: {
     fontFamily: 'PlayfairDisplay-Bold',
-    fontSize: 24,
+    fontSize: 26,
     color: LightColors.white,
     textAlign: 'center',
   },
   ctaWrapper: {
-    paddingHorizontal: 32,
-    paddingBottom: 56,
+    paddingHorizontal: 36,
+    paddingBottom: 60,
     alignItems: 'center',
-    gap: 14,
+    gap: 16,
   },
   cta: {
     width: '100%',
-    minHeight: 52,
+    minHeight: 56,
     backgroundColor: LightColors.primary,
     borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 32,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
+    shadowColor: '#2D2019',
+    shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowRadius: 12,
     elevation: 6,
   },
   ctaText: {
@@ -171,7 +172,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   skipHint: {
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.50)',
+    fontSize: 15,
+    color: 'rgba(255,255,255,0.45)',
   },
 });

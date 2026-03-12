@@ -125,6 +125,7 @@ interface PuzzleState {
   activeDirection: ClueDirection;
   activeWordId: string;
   isComplete: boolean;
+  lastCompletedWordId: string;
 
   setPuzzle: (puzzle: Puzzle) => void;
   loadProgress: (filledCells: Record<string, string>) => void;
@@ -143,6 +144,7 @@ export const usePuzzleStore = create<PuzzleState>((set, get) => ({
   activeDirection: 'across',
   activeWordId: '',
   isComplete: false,
+  lastCompletedWordId: '',
 
   setPuzzle: (puzzle) => {
     const parsed = engine.parsePuzzleData(puzzle);
@@ -153,6 +155,7 @@ export const usePuzzleStore = create<PuzzleState>((set, get) => ({
       activeDirection: 'across',
       activeWordId: '',
       isComplete: false,
+      lastCompletedWordId: '',
     });
   },
 
@@ -227,6 +230,16 @@ export const usePuzzleStore = create<PuzzleState>((set, get) => ({
     const newWordId = deriveActiveWordId(updatedPuzzle, newRow, newCol, newDirection);
     const complete = engine.isPuzzleComplete(updatedPuzzle);
 
+    // Fire word-complete animation only when correctness is verifiable client-side
+    // and the word transitions from incomplete -> complete.
+    const hasAnswers = hasClientAnswers(updatedPuzzle);
+    const wasWordComplete =
+      activeWordId !== '' && hasAnswers && engine.isWordComplete(activePuzzle, activeWordId);
+    const isWordCompleteNow =
+      activeWordId !== '' && hasAnswers && engine.isWordComplete(updatedPuzzle, activeWordId);
+    const wordJustCompleted = activeWordId !== '' && !wasWordComplete && isWordCompleteNow;
+    const completedWordId = wordJustCompleted ? activeWordId : '';
+
     // 3. Persist to AsyncStorage
     void AsyncStorage.setItem(
       `progress:${updatedPuzzle.date}`,
@@ -240,6 +253,7 @@ export const usePuzzleStore = create<PuzzleState>((set, get) => ({
       activeDirection: newDirection,
       activeWordId: newWordId,
       isComplete: complete,
+      lastCompletedWordId: completedWordId,
     });
 
     // For active puzzles, check if all cells are filled and validate server-side

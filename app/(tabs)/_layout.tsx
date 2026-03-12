@@ -1,33 +1,37 @@
 /**
  * Tab navigator layout.
  * All tabs are always accessible — no auth gates.
+ * Warm, friendly tab bar with burgundy active color.
  *
  * PRD §4.1
  */
 import { Tabs } from 'expo-router';
 import { Text } from 'react-native';
-import { LightColors } from '@/theme/colors';
+import { useColors } from '@/hooks/useColors';
 
 function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
   return (
-    <Text style={{ fontSize: 22, opacity: focused ? 1 : 0.5 }}>{emoji}</Text>
+    <Text style={{ fontSize: 24, opacity: focused ? 1 : 0.45 }}>{emoji}</Text>
   );
 }
 
 export default function TabLayout() {
+  const C = useColors();
+
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: LightColors.tabActive,
-        tabBarInactiveTintColor: LightColors.tabInactive,
+        tabBarActiveTintColor: C.tabActive,
+        tabBarInactiveTintColor: C.tabInactive,
         tabBarStyle: {
-          height: 64,
-          borderTopColor: LightColors.tabBarBorder,
-          backgroundColor: LightColors.tabBarBg,
-          paddingBottom: 8,
+          height: 68,
+          borderTopColor: C.tabBarBorder,
+          backgroundColor: C.tabBarBg,
+          paddingBottom: 10,
+          paddingTop: 4,
         },
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: '600',
           paddingBottom: 2,
         },
@@ -39,7 +43,7 @@ export default function TabLayout() {
         options={{
           title: 'Today',
           tabBarLabel: 'Today',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="☀️" focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="📰" focused={focused} />,
         }}
       />
       <Tabs.Screen
@@ -47,7 +51,7 @@ export default function TabLayout() {
         options={{
           title: 'Archive',
           tabBarLabel: 'Archive',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="📅" focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="📚" focused={focused} />,
         }}
       />
       <Tabs.Screen
@@ -55,7 +59,7 @@ export default function TabLayout() {
         options={{
           title: 'Streak',
           tabBarLabel: 'Streak',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="🔥" focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="🏆" focused={focused} />,
         }}
       />
       <Tabs.Screen

@@ -1,6 +1,7 @@
 /**
  * Archive Tab — All past puzzles, fully free, no gate.
  * Calendar grid with artwork thumbnails. List/calendar toggle.
+ * Warmer copy, inviting browsing experience.
  * PRD §4.2
  */
 import React, { useState, useCallback, useMemo } from 'react';
@@ -111,7 +112,7 @@ const ArchiveItem = React.memo(function ArchiveItem({
           <View style={[StyleSheet.absoluteFillObject, { backgroundColor: C.borderLight }]} />
         )}
         {isCompleted && (
-          <View style={[styles.completedOverlay, { backgroundColor: 'rgba(22, 101, 52, 0.55)' }]}>
+          <View style={[styles.completedOverlay, { backgroundColor: 'rgba(61, 107, 79, 0.55)' }]}>
             <AppText style={styles.checkmark}>✓</AppText>
           </View>
         )}
@@ -220,15 +221,15 @@ export default function ArchiveScreen() {
                   mode === m && { color: '#FFFFFF' },
                 ]}
               >
-                {m === 'calendar' ? '⊞ Grid' : '☰ List'}
+                {m === 'calendar' ? 'Grid' : 'List'}
               </AppText>
             </Pressable>
           ))}
         </View>
       </View>
 
-      <AppText variant="caption" color="textSecondary" align="center" style={{ paddingBottom: spacing['2'] }}>
-        All puzzles free · No limits · No sign-in
+      <AppText variant="body" color="textSecondary" align="center" style={{ paddingBottom: spacing['2'], paddingHorizontal: PAGE_PADDING }}>
+        Every puzzle is free, always. Take your time and enjoy.
       </AppText>
 
       {isLoading ? (
@@ -268,7 +269,8 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: PAGE_PADDING,
-    paddingVertical: spacing['3'],
+    paddingTop: spacing['5'],
+    paddingBottom: spacing['3'],
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -278,9 +280,9 @@ const styles = StyleSheet.create({
     gap: spacing['2'],
   },
   toggleBtn: {
-    paddingHorizontal: spacing['3'],
+    paddingHorizontal: spacing['4'],
     paddingVertical: spacing['2'],
-    borderRadius: radius.md,
+    borderRadius: radius['2xl'],
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
@@ -307,7 +309,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkmark: {
-    fontSize: 18,
+    fontSize: 20,
     color: '#FFFFFF',
     fontWeight: '800',
   },
@@ -315,7 +317,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 3,
     right: 4,
-    fontSize: 10,
+    fontSize: 11,
     color: '#FFFFFF',
     fontWeight: '700',
     textShadowColor: 'rgba(0,0,0,0.6)',
@@ -329,25 +331,25 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     marginBottom: spacing['2'],
     overflow: 'hidden',
-    minHeight: 72,
+    minHeight: 76,
     borderWidth: 1,
   },
   listThumb: {
-    width: 72,
-    height: 72,
+    width: 76,
+    height: 76,
   },
   listInfo: {
     flex: 1,
-    paddingHorizontal: spacing['3'],
+    paddingHorizontal: spacing['4'],
     gap: spacing['1'],
   },
   listCheck: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '800',
     paddingRight: spacing['4'],
   },
   listArrow: {
-    fontSize: 22,
+    fontSize: 24,
     paddingRight: spacing['4'],
   },
 });

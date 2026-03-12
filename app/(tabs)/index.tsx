@@ -1,16 +1,16 @@
 /**
  * Home Tab — Today's puzzle hero, streak widget, quick stats, tomorrow teaser.
  *
- * Design: "Sunday newspaper + cozy modern"
- * - Theme artwork hero with tasteful overlay
- * - Big theme title + description
+ * Design: "Sunday morning paper + leather-bound warmth"
+ * - Time-of-day greeting for personal touch
+ * - Theme artwork hero with tasteful warm overlay
+ * - Big theme title + inviting description
  * - Big "Play Today" CTA (52pt height)
  * - Streak badge prominent
- * - Ad-screenshot worthy layout
  *
  * PRD §4.2
  */
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   ScrollView,
@@ -57,6 +57,23 @@ function useUpcoming() {
   });
 }
 
+// ─── Time-of-day greeting ────────────────────────────────────────────────────
+
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function getEncouragement(streak: number): string {
+  if (streak === 0) return 'A fresh puzzle awaits you.';
+  if (streak === 1) return 'You started something wonderful yesterday!';
+  if (streak < 7) return 'Your streak is building nicely!';
+  if (streak < 30) return 'What a wonderful habit you\'ve built!';
+  return 'You\'re truly dedicated — keep it up!';
+}
+
 // ─── Status badge ─────────────────────────────────────────────────────────────
 
 type PuzzleStatus = 'not_started' | 'in_progress' | 'completed';
@@ -69,9 +86,9 @@ function StatusBadge({ status }: { status: PuzzleStatus }) {
       : 'neutral' as const;
 
   const label = status === 'completed'
-    ? '✓ Completed'
+    ? 'Completed'
     : status === 'in_progress'
-      ? '✎ In Progress'
+      ? 'In Progress'
       : 'New Puzzle';
 
   return <Badge label={label} variant={variant} />;
@@ -115,6 +132,8 @@ export default function HomeScreen() {
       : 'not_started';
 
   const tomorrowTheme = upcoming?.upcoming?.[0]?.theme ?? null;
+  const greeting = useMemo(() => getGreeting(), []);
+  const encouragement = useMemo(() => getEncouragement(currentStreak), [currentStreak]);
 
   const handleCTA = () => {
     if (!puzzle) return;
@@ -126,7 +145,7 @@ export default function HomeScreen() {
   };
 
   const ctaLabel =
-    status === 'completed' ? 'Share Result' : 'Play Today\'s Puzzle';
+    status === 'completed' ? 'Share Your Result' : 'Play Today\'s Puzzle';
 
   const heroHeight = Math.min(width * 0.6, 280);
 
@@ -136,10 +155,13 @@ export default function HomeScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* Header */}
+      {/* Header — warm greeting */}
       <View style={styles.header}>
         <View>
-          <AppText variant="title" style={{ color: C.textPrimary }}>
+          <AppText variant="greeting" style={{ color: C.primaryMuted }}>
+            {greeting}
+          </AppText>
+          <AppText variant="title" style={{ color: C.textPrimary, marginTop: spacing['1'] }}>
             Crossword{'\n'}Chronicles
           </AppText>
         </View>
@@ -147,6 +169,11 @@ export default function HomeScreen() {
           <Badge label="Offline" variant="neutral" />
         )}
       </View>
+
+      {/* Encouragement line */}
+      <AppText variant="bodyLg" color="textSecondary" style={{ marginTop: -spacing['2'] }}>
+        {encouragement}
+      </AppText>
 
       {/* Today's puzzle — Hero card */}
       {isLoading ? (
@@ -160,7 +187,7 @@ export default function HomeScreen() {
         </AppCard>
       ) : puzzle ? (
         <AppCard noPadding style={shadows.md}>
-          {/* Hero image with gradient overlay */}
+          {/* Hero image with warm gradient overlay */}
           <View style={{ height: heroHeight }}>
             <Image
               source={{ uri: puzzle.themeArtUrl }}
@@ -170,7 +197,7 @@ export default function HomeScreen() {
               accessibilityIgnoresInvertColors
             />
             <LinearGradient
-              colors={['transparent', 'rgba(0,0,0,0.45)']}
+              colors={['transparent', 'rgba(45, 32, 25, 0.50)']}
               style={StyleSheet.absoluteFillObject}
               locations={[0.3, 1]}
             />
@@ -178,7 +205,7 @@ export default function HomeScreen() {
             {currentStreak > 0 && (
               <View style={styles.heroStreakBadge}>
                 <AppText variant="caption" style={styles.heroStreakText}>
-                  🔥 Day {currentStreak}
+                  Day {currentStreak}
                 </AppText>
               </View>
             )}
@@ -212,7 +239,7 @@ export default function HomeScreen() {
 
             {status === 'in_progress' && (
               <AppButton
-                label="Continue Puzzle"
+                label="Continue Where You Left Off"
                 variant="ghost"
                 fullWidth
                 height={48}
@@ -225,14 +252,13 @@ export default function HomeScreen() {
       ) : (
         <AppCard style={{ alignItems: 'center', justifyContent: 'center', minHeight: 120 }}>
           <AppText variant="body" color="textSecondary" align="center">
-            Could not load today's puzzle.
+            Could not load today's puzzle.{'\n'}Pull down to refresh.
           </AppText>
         </AppCard>
       )}
 
       {/* Streak widget */}
       <View style={[styles.streakWidget, { backgroundColor: C.streakBg, borderColor: C.streakBorder }]}>
-        <AppText style={styles.flameEmoji}>🔥</AppText>
         <View style={styles.streakTextBlock}>
           {currentStreak > 0 ? (
             <>
@@ -254,7 +280,7 @@ export default function HomeScreen() {
       {/* Stats row */}
       <AppCard>
         <View style={styles.statsRow}>
-          <StatItem value={completedDates.length} label="Solved" />
+          <StatItem value={completedDates.length} label="Puzzles Solved" />
           <View style={[styles.statDivider, { backgroundColor: C.borderLight }]} />
           <StatItem value={longestStreak} label="Best Streak" />
           <View style={[styles.statDivider, { backgroundColor: C.borderLight }]} />
@@ -265,12 +291,13 @@ export default function HomeScreen() {
       {/* Tomorrow teaser */}
       {tomorrowTheme ? (
         <AppCard>
-          <View style={styles.teaserRow}>
-            <AppText variant="overline" style={{ letterSpacing: 1.5 }}>TOMORROW</AppText>
-            <AppText variant="h3" style={{ flex: 1, marginLeft: spacing['3'] }}>
-              {tomorrowTheme}
-            </AppText>
-          </View>
+          <AppText variant="overline" style={{ letterSpacing: 1.5, marginBottom: spacing['2'] }}>COMING TOMORROW</AppText>
+          <AppText variant="h3">
+            {tomorrowTheme}
+          </AppText>
+          <AppText variant="caption" color="textSecondary" style={{ marginTop: spacing['1'] }}>
+            Set a reminder so you don't miss it!
+          </AppText>
         </AppCard>
       ) : null}
 
@@ -281,8 +308,8 @@ export default function HomeScreen() {
         accessibilityRole="button"
         accessibilityLabel="View all puzzles in the archive"
       >
-        <AppText variant="body" color="primary" style={{ fontWeight: '600' }}>
-          View All Puzzles →
+        <AppText variant="bodyLg" color="primary" style={{ fontWeight: '600' }}>
+          Browse the Full Archive
         </AppText>
       </Pressable>
     </ScrollView>
@@ -299,7 +326,7 @@ const styles = StyleSheet.create({
     gap: spacing['4'],
   },
   header: {
-    paddingTop: spacing['4'],
+    paddingTop: spacing['5'],
     paddingBottom: spacing['2'],
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -309,13 +336,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: spacing['3'],
     right: spacing['3'],
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    borderRadius: radius.md,
+    backgroundColor: 'rgba(139, 94, 16, 0.85)',
+    borderRadius: radius['2xl'],
     paddingHorizontal: spacing['3'],
     paddingVertical: spacing['1'],
   },
   heroStreakText: {
-    color: '#FFFFFF',
+    color: '#FFF5D6',
     fontWeight: '700',
   },
   cardBody: {
@@ -329,9 +356,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing['4'],
     borderWidth: 1,
-  },
-  flameEmoji: {
-    fontSize: 40,
   },
   streakTextBlock: {
     flex: 1,
@@ -352,10 +376,6 @@ const styles = StyleSheet.create({
   statDivider: {
     width: 1,
     height: 36,
-  },
-  teaserRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   archiveLink: {
     alignItems: 'center',

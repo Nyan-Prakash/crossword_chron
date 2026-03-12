@@ -1,46 +1,46 @@
 /**
  * Crossword Chronicles — Design System Colors
  *
- * Warm, newspaper-inspired palette. Restrained and high-contrast.
- * Semantic tokens map to both light and dark modes.
+ * Warm, welcoming palette designed for adults 50+.
+ * Rich burgundy brand, creamy backgrounds, generous contrast.
  *
- * Design direction: "Sunday newspaper + cozy modern"
- * Avoid: neon, gamer aesthetics, low-contrast grays
+ * Design direction: "Sunday morning paper + leather-bound warmth"
+ * Avoid: neon, cold blues, gamer aesthetics, low-contrast grays
  */
 
 // ─── Primitive palette ────────────────────────────────────────────────────────
 
 const palette = {
-  // Warm neutrals (not cold GitHub gray)
-  ink:          '#1C1917',    // stone-900 — primary text
-  charcoal:     '#292524',    // stone-800
-  warmGray700:  '#44403C',    // stone-700
-  warmGray500:  '#78716C',    // stone-500 — secondary text
-  warmGray400:  '#A8A29E',    // stone-400
-  warmGray300:  '#D6D3D1',    // stone-300 — borders
-  warmGray200:  '#E7E5E3',    // stone-200
-  warmGray100:  '#F5F5F4',    // stone-100 — surfaces
-  warmGray50:   '#FAFAF9',    // stone-50  — page background
-  cream:        '#FFFDF7',    // warm white
+  // Warm neutrals — ivory/parchment family
+  ink:          '#2D2019',    // warm espresso — primary text
+  charcoal:     '#3B2F27',    // warm dark brown
+  warmGray700:  '#5C4F47',    // mocha
+  warmGray500:  '#8B7E75',    // warm taupe — secondary text
+  warmGray400:  '#A89E96',    // soft taupe
+  warmGray300:  '#D4CBC4',    // warm sand — borders
+  warmGray200:  '#E8E2DC',    // linen
+  warmGray100:  '#F3EDE7',    // parchment
+  warmGray50:   '#FAF6F1',    // soft ivory — page background
+  cream:        '#FFF9F0',    // warm cream
 
-  // Brand blue — muted, trustworthy navy
-  navy:         '#1E3A5F',
-  navyLight:    '#2D5A8E',
-  navyMuted:    '#4A7AB5',
-  skyBlue:      '#DBEAFE',    // active word highlight
-  skyBlueDeep:  '#BFDBFE',
+  // Brand — rich burgundy/wine (warm, sophisticated, bookish)
+  burgundy:     '#7B2D3B',    // primary brand
+  burgundyLight:'#9B4455',    // hover / lighter variant
+  burgundyMuted:'#B86B7A',    // muted accent
+  roseLight:    '#FAEAED',    // active word highlight
+  roseLighter:  '#FDF4F5',    // subtle rose tint
 
-  // Accent gold — streak, celebration
-  gold:         '#92400E',    // amber-800
-  goldMedium:   '#B45309',    // amber-700
-  goldLight:    '#FEF3C7',    // amber-100
-  goldBorder:   '#FDE68A',    // amber-200
+  // Accent gold — streak, celebration (richer, deeper)
+  gold:         '#8B5E10',    // deep honey
+  goldMedium:   '#A67316',    // warm amber
+  goldLight:    '#FFF5D6',    // soft buttercream
+  goldBorder:   '#F0D98C',    // warm gold border
 
-  // Semantic — success / error
-  forest:       '#166534',    // green-800
-  forestLight:  '#DCFCE7',    // green-100
-  crimson:      '#B91C1C',    // red-700
-  crimsonLight: '#FEE2E2',    // red-100
+  // Semantic — success / error (softer, warmer)
+  sage:         '#3D6B4F',    // sage green
+  sageLight:    '#E5F2EA',    // mint cream
+  crimson:      '#B33B3B',    // warm red
+  crimsonLight: '#FCEAEA',    // soft blush
 
   // Utility
   white:        '#FFFFFF',
@@ -53,7 +53,7 @@ const palette = {
 export const LightColors = {
   // Backgrounds
   background:       palette.warmGray50,
-  surface:          palette.white,
+  surface:          palette.cream,
   surfaceElevated:  palette.white,
 
   // Text
@@ -63,16 +63,16 @@ export const LightColors = {
   textInverse:      palette.white,
 
   // Brand
-  primary:          palette.navy,
-  primaryHover:     palette.navyLight,
-  primaryMuted:     palette.navyMuted,
-  primaryLight:     palette.skyBlue,
-  primaryLighter:   '#EFF6FF', // blue-50
+  primary:          palette.burgundy,
+  primaryHover:     palette.burgundyLight,
+  primaryMuted:     palette.burgundyMuted,
+  primaryLight:     palette.roseLight,
+  primaryLighter:   palette.roseLighter,
 
   // Borders
   border:           palette.warmGray300,
   borderLight:      palette.warmGray200,
-  borderFocus:      palette.navy,
+  borderFocus:      palette.burgundy,
 
   // Streak / gold
   streak:           palette.gold,
@@ -81,25 +81,25 @@ export const LightColors = {
   streakBorder:     palette.goldBorder,
 
   // Feedback
-  success:          palette.forest,
-  successBg:        palette.forestLight,
+  success:          palette.sage,
+  successBg:        palette.sageLight,
   error:            palette.crimson,
   errorBg:          palette.crimsonLight,
 
   // Grid
   blackCell:        palette.charcoal,
   cellBorder:       palette.warmGray300,
-  selectedCell:     palette.navy,
-  activeWord:       palette.skyBlue,
+  selectedCell:     palette.burgundy,
+  activeWord:       palette.roseLight,
 
   // Keyboard
   keyboardBg:       palette.warmGray200,
   keyDefault:       palette.white,
-  keyCorrect:       palette.forest,
+  keyCorrect:       palette.sage,
 
   // Overlay
-  overlay:          'rgba(28, 25, 23, 0.55)',
-  overlayLight:     'rgba(28, 25, 23, 0.35)',
+  overlay:          'rgba(45, 32, 25, 0.55)',
+  overlayLight:     'rgba(45, 32, 25, 0.35)',
 
   // Utility
   white:            palette.white,
@@ -107,64 +107,64 @@ export const LightColors = {
   shimmer:          palette.warmGray200,
 
   // Tab bar
-  tabBarBg:         palette.white,
+  tabBarBg:         palette.cream,
   tabBarBorder:     palette.warmGray200,
-  tabActive:        palette.navy,
+  tabActive:        palette.burgundy,
   tabInactive:      palette.warmGray400,
 } as const;
 
 // ─── Dark theme ───────────────────────────────────────────────────────────────
 
 export const DarkColors: Record<keyof typeof LightColors, string> = {
-  background:       '#0C0A09',  // stone-950
-  surface:          '#1C1917',  // stone-900
-  surfaceElevated:  '#292524',  // stone-800
+  background:       '#110D0A',  // deep warm black
+  surface:          '#1E1814',  // warm charcoal
+  surfaceElevated:  '#2C2420',  // warm brown-black
 
-  textPrimary:      '#FAFAF9',  // stone-50
-  textSecondary:    '#A8A29E',  // stone-400
-  textMuted:        '#78716C',  // stone-500
-  textInverse:      '#1C1917',
+  textPrimary:      '#FAF6F1',  // ivory
+  textSecondary:    '#A89E96',  // soft taupe
+  textMuted:        '#8B7E75',  // warm taupe
+  textInverse:      '#1E1814',
 
-  primary:          '#60A5FA',  // blue-400
-  primaryHover:     '#93C5FD',
-  primaryMuted:     '#3B82F6',
-  primaryLight:     '#1E293B',  // slate-800
-  primaryLighter:   '#0F172A',  // slate-900
+  primary:          '#E09BAA',  // soft rose
+  primaryHover:     '#EBBAC5',
+  primaryMuted:     '#C67A8B',
+  primaryLight:     '#2C1E22',  // deep rose-black
+  primaryLighter:   '#1E1518',  // darkest rose-black
 
-  border:           '#44403C',
-  borderLight:      '#292524',
-  borderFocus:      '#60A5FA',
+  border:           '#3B2F27',
+  borderLight:      '#2C2420',
+  borderFocus:      '#E09BAA',
 
-  streak:           '#F59E0B',  // amber-500
-  streakText:       '#FBBF24',  // amber-400
-  streakBg:         '#1C1612',
-  streakBorder:     '#78350F',
+  streak:           '#E5A534',  // warm gold
+  streakText:       '#F0C05A',  // bright gold
+  streakBg:         '#1E1810',
+  streakBorder:     '#6B4A10',
 
-  success:          '#4ADE80',  // green-400
-  successBg:        '#14532D',
-  error:            '#F87171',  // red-400
-  errorBg:          '#450A0A',
+  success:          '#6FBF8A',  // sage green light
+  successBg:        '#1A2E22',
+  error:            '#E87070',  // warm red light
+  errorBg:          '#2E1515',
 
   blackCell:        '#000000',
-  cellBorder:       '#44403C',
-  selectedCell:     '#3B82F6',
-  activeWord:       '#1E293B',
+  cellBorder:       '#3B2F27',
+  selectedCell:     '#C67A8B',
+  activeWord:       '#2C1E22',
 
-  keyboardBg:       '#292524',
-  keyDefault:       '#44403C',
-  keyCorrect:       '#166534',
+  keyboardBg:       '#2C2420',
+  keyDefault:       '#3B2F27',
+  keyCorrect:       '#2D5A3F',
 
   overlay:          'rgba(0, 0, 0, 0.65)',
   overlayLight:     'rgba(0, 0, 0, 0.45)',
 
-  white:            '#1C1917',
-  cream:            '#1C1917',
-  shimmer:          '#292524',
+  white:            '#1E1814',
+  cream:            '#1E1814',
+  shimmer:          '#2C2420',
 
-  tabBarBg:         '#1C1917',
-  tabBarBorder:     '#292524',
-  tabActive:        '#60A5FA',
-  tabInactive:      '#78716C',
+  tabBarBg:         '#1E1814',
+  tabBarBorder:     '#2C2420',
+  tabActive:        '#E09BAA',
+  tabInactive:      '#8B7E75',
 } as const;
 
 export type AppColors = Record<keyof typeof LightColors, string>;

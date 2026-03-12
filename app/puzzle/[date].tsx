@@ -11,7 +11,7 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
-  useWindowDimensions,
+  type LayoutChangeEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -54,7 +54,6 @@ const MILESTONE_CONFIG: Record<
 
 export default function PuzzleScreen() {
   const { date } = useLocalSearchParams<{ date: string }>();
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const C = useColors();
 
@@ -80,6 +79,11 @@ export default function PuzzleScreen() {
 
   const [milestone, setMilestone] = useState<MilestoneType | null>(null);
   const [showMilestone, setShowMilestone] = useState(false);
+  const [gridContainerHeight, setGridContainerHeight] = useState(0);
+
+  const onGridContainerLayout = useCallback((e: LayoutChangeEvent) => {
+    setGridContainerHeight(e.nativeEvent.layout.height);
+  }, []);
 
   // ── Load puzzle + progress ────────────────────────────────────────────────
 
@@ -260,22 +264,9 @@ export default function PuzzleScreen() {
     );
   }
 
-  // ── Layout math ───────────────────────────────────────────────────────────
+  // ── Layout ────────────────────────────────────────────────────────────────
 
-  const BANNER_HEIGHT = 80;
-  const CLUE_PANEL_HEIGHT = 60;
-  const KEYBOARD_HEIGHT = 220;
-  const HEADER_HEIGHT = 52;
-  const BOTTOM_INSET = insets.bottom;
-
-  const gridHeight =
-    screenHeight -
-    insets.top -
-    HEADER_HEIGHT -
-    BANNER_HEIGHT -
-    CLUE_PANEL_HEIGHT -
-    KEYBOARD_HEIGHT -
-    BOTTOM_INSET;
+  const BANNER_HEIGHT = 56;
 
   const milestoneConfig = milestone ? MILESTONE_CONFIG[milestone] : null;
 
@@ -314,16 +305,16 @@ export default function PuzzleScreen() {
         accessibilityIgnoresInvertColors
       />
 
-      {/* Crossword grid */}
-      <View style={[styles.gridContainer, { height: Math.max(gridHeight, 200), backgroundColor: C.surface }]}>
-        <CrosswordGrid puzzle={activePuzzle} onCellPress={handleCellPress} />
+      {/* Crossword grid — flex:1 so it takes all remaining space */}
+      <View style={[styles.gridContainer, { backgroundColor: C.surface }]} onLayout={onGridContainerLayout}>
+        <CrosswordGrid puzzle={activePuzzle} onCellPress={handleCellPress} maxHeight={gridContainerHeight} />
       </View>
 
       {/* Clue panel */}
       <CluePanel />
 
-      {/* Keyboard */}
-      <CrosswordKeyboard />
+      {/* Keyboard — bottom safe-area padding baked in */}
+      <CrosswordKeyboard bottomInset={insets.bottom} />
 
       {/* Milestone overlay */}
       {milestoneConfig && (
@@ -382,6 +373,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
     backgroundColor: Colors.white,
   },
 });

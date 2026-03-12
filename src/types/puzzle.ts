@@ -37,7 +37,7 @@ export interface Puzzle {
   theme: string;
   themeDescription: string;
   themeArtUrl: string;
-  gridSize: number; // 11 weekday, 15 Sunday
+  gridSize: number; // 8–16 (any square dimension in that range)
   cells: PuzzleCell[][];
   acrossClues: PuzzleClue[];
   downClues: PuzzleClue[];

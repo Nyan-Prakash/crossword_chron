@@ -2,7 +2,7 @@
  * Crossword Chronicles — Typography Design Tokens
  *
  * Two families: PlayfairDisplay for headings, system font for body.
- * All sizes on a modular scale. Line heights generous for 50+ readability.
+ * Sizes bumped generously for 50+ readability. Line heights spacious.
  */
 
 export const fontFamily = {
@@ -13,38 +13,39 @@ export const fontFamily = {
 } as const;
 
 /**
- * Type scale — each step ~1.25× the previous
+ * Type scale — each step ~1.25× the previous.
+ * Base bumped to 16 for better readability.
  */
 export const fontSize = {
-  xs:    11,
-  sm:    13,
-  base:  15,
-  md:    16,
-  lg:    18,
-  xl:    20,
-  '2xl': 24,
-  '3xl': 28,
-  '4xl': 34,
-  '5xl': 42,
-  '6xl': 52,
-  '7xl': 64,
-  '8xl': 80,
+  xs:    12,
+  sm:    14,
+  base:  16,
+  md:    17,
+  lg:    19,
+  xl:    21,
+  '2xl': 26,
+  '3xl': 30,
+  '4xl': 36,
+  '5xl': 44,
+  '6xl': 54,
+  '7xl': 66,
+  '8xl': 82,
 } as const;
 
 export const lineHeight = {
-  xs:    16,
-  sm:    18,
-  base:  22,
-  md:    24,
-  lg:    26,
-  xl:    28,
-  '2xl': 32,
-  '3xl': 36,
-  '4xl': 42,
-  '5xl': 50,
-  '6xl': 60,
-  '7xl': 72,
-  '8xl': 88,
+  xs:    17,
+  sm:    20,
+  base:  24,
+  md:    26,
+  lg:    28,
+  xl:    30,
+  '2xl': 34,
+  '3xl': 38,
+  '4xl': 44,
+  '5xl': 52,
+  '6xl': 64,
+  '7xl': 76,
+  '8xl': 92,
 } as const;
 
 export const fontWeight = {
@@ -121,6 +122,12 @@ export const typeStyles = {
     fontSize: fontSize.md,
     lineHeight: lineHeight.md,
     fontWeight: fontWeight.semibold,
+  },
+  /** Warm greeting text (e.g., "Good morning") */
+  greeting: {
+    fontFamily: fontFamily.serif,
+    fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
   },
 } as const;
 

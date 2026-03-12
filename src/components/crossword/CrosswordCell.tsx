@@ -3,22 +3,34 @@
  *
  * Visual priority order:
  *  1. isBlack   → dark fill, not pressable
- *  2. isSelected → blue fill, white letter
- *  3. isInWord   → light-blue fill, dark letter
- *  4. cell.revealed → white fill + dot indicator + ✓ icon (color independence)
- *  5. cell.isError  → light-red fill, red letter + ✕ icon (color independence)
- *  6. default    → white fill, dark letter
+ *  2. isSelected → burgundy fill, white letter
+ *  3. isInWord   → soft rose fill, dark letter
+ *  4. cell.revealed → cream fill + dot indicator
+ *  5. cell.isError  → blush fill, red letter + icon
+ *  6. default    → cream fill, dark letter
+ *
+ * Animations (react-native-reanimated v3, UI thread worklets):
+ *  - Letter entry: bounce scale 0.7 → 1.15 → 1.0
+ *  - Word complete: green shimmer flash overlay on all word cells
  *
  * Wrapped in React.memo with a custom comparator — only re-renders when
- * isSelected, isInWord, cell.userLetter, cell.isError, cell.revealed, or
- * fontSize changes.
+ * isSelected, isInWord, cell.userLetter, cell.isError, cell.revealed,
+ * fontSize, letterAnimKey, or wordCompleteAnimKey changes.
  *
  * PRD §5.2, §8.2, §13.3
  */
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Pressable, View, Text, StyleSheet } from 'react-native';
-import { LightColors } from '@/theme/colors';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSequence,
+  withTiming,
+  withSpring,
+  Easing,
+} from 'react-native-reanimated';
 import type { PuzzleCell } from '@/types/puzzle';
+import type { AppColors } from '@/theme/colors';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -29,6 +41,10 @@ interface CrosswordCellProps {
   cellSize: number;
   onPress: () => void;
   fontSize: number;
+  colors: AppColors;
+  letterAnimKey: number;
+  wordCompleteAnimKey: number;
+  reduceMotion: boolean;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -39,15 +55,52 @@ function CrosswordCellBase({
   isInWord,
   cellSize,
   onPress,
-  fontSize,
+  fontSize: _fontSize,
+  colors,
+  letterAnimKey,
+  wordCompleteAnimKey,
+  reduceMotion,
 }: CrosswordCellProps): React.ReactElement {
+  const letterScale = useSharedValue(1);
+  const wordFlashOpacity = useSharedValue(0);
+
+  // Letter bounce animation on new letter entry
+  useEffect(() => {
+    if (reduceMotion || letterAnimKey === 0 || cell.userLetter === '') return;
+    letterScale.value = withSequence(
+      withTiming(0.85, { duration: 50, easing: Easing.out(Easing.quad) }),
+      withSpring(1.0, { damping: 20, stiffness: 400, mass: 0.5 }),
+    );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [letterAnimKey, reduceMotion]);
+
+  // Word complete green shimmer flash
+  useEffect(() => {
+    if (reduceMotion || wordCompleteAnimKey === 0) return;
+    wordFlashOpacity.value = withSequence(
+      withTiming(1, { duration: 80, easing: Easing.out(Easing.quad) }),
+      withTiming(0.6, { duration: 120 }),
+      withTiming(1, { duration: 100 }),
+      withTiming(0, { duration: 300, easing: Easing.in(Easing.quad) }),
+    );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wordCompleteAnimKey, reduceMotion]);
+
+  const letterAnimStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: letterScale.value }],
+  }));
+
+  const wordFlashStyle = useAnimatedStyle(() => ({
+    opacity: wordFlashOpacity.value,
+  }));
+
   // Black cells: non-interactive, just a filled square
   if (cell.isBlack) {
     return (
       <View
         style={[
           styles.cell,
-          { width: cellSize, height: cellSize, backgroundColor: LightColors.blackCell },
+          { width: cellSize, height: cellSize, backgroundColor: colors.blackCell },
         ]}
         accessible={false}
       />
@@ -55,32 +108,28 @@ function CrosswordCellBase({
   }
 
   // Determine background and letter color based on priority order
-  let backgroundColor: string = LightColors.white;
-  let letterColor: string = LightColors.textPrimary;
+  let backgroundColor: string = colors.cream;
+  let letterColor: string = colors.textPrimary;
 
   if (isSelected) {
-    backgroundColor = LightColors.primary;
-    letterColor = LightColors.white;
+    backgroundColor = colors.selectedCell;
+    letterColor = colors.textInverse;
   } else if (isInWord) {
-    backgroundColor = LightColors.primaryLight;
-    letterColor = LightColors.textPrimary;
+    backgroundColor = colors.activeWord;
+    letterColor = colors.textPrimary;
   } else if (cell.isError) {
-    backgroundColor = '#FFEBE9';
-    letterColor = LightColors.error;
+    backgroundColor = colors.errorBg;
+    letterColor = colors.error;
   }
-  // cell.revealed overrides background to white (stays white) but adds dot
-  // So we reset backgroundColor if revealed and not selected/inWord
   if (cell.revealed && !isSelected && !isInWord) {
-    backgroundColor = LightColors.white;
-    letterColor = LightColors.textPrimary;
+    backgroundColor = colors.cream;
+    letterColor = colors.textPrimary;
   }
 
   const clueNumberSize = Math.max(8, Math.round(cellSize * 0.28));
   const letterSize = Math.max(10, Math.round(cellSize * 0.55));
   const iconSize = Math.max(7, Math.round(cellSize * 0.25));
 
-  // Build rich accessibility label (PRD §8.2)
-  // Prefer the direction that matches the active word, fall back to either
   const activeClue =
     cell.acrossWordId
       ? `across clue ${cell.acrossWordId.replace('across-', '')}`
@@ -110,7 +159,7 @@ function CrosswordCellBase({
           width: cellSize,
           height: cellSize,
           backgroundColor,
-          borderColor: isSelected ? LightColors.primary : LightColors.border,
+          borderColor: isSelected ? colors.selectedCell : colors.cellBorder,
           borderWidth: isSelected ? 2 : 1,
         },
       ]}
@@ -125,20 +174,20 @@ function CrosswordCellBase({
         </Text>
       )}
 
-      {/* User letter — centered */}
+      {/* User letter — centered, with bounce animation */}
       {cell.userLetter !== '' && (
-        <Text
-          style={[styles.letter, { fontSize: letterSize, color: letterColor }]}
+        <Animated.Text
+          style={[styles.letter, { fontSize: letterSize, color: letterColor }, letterAnimStyle]}
           allowFontScaling={false}
         >
           {cell.userLetter.toUpperCase()}
-        </Text>
+        </Animated.Text>
       )}
 
-      {/* ERROR indicator — top-right ✕ icon (color independence: red AND icon) */}
+      {/* ERROR indicator */}
       {cell.isError && !isSelected && (
         <Text
-          style={[styles.statusIcon, { fontSize: iconSize, color: LightColors.error }]}
+          style={[styles.statusIcon, { fontSize: iconSize, color: colors.error }]}
           allowFontScaling={false}
           accessible={false}
         >
@@ -146,17 +195,17 @@ function CrosswordCellBase({
         </Text>
       )}
 
-      {/* REVEALED / CORRECT indicator — top-right ✓ icon + dot (color independence) */}
+      {/* REVEALED / CORRECT indicator */}
       {cell.revealed && !cell.isError && (
         <>
           <View
             style={[
               styles.revealedDot,
-              { backgroundColor: LightColors.success },
+              { backgroundColor: colors.success },
             ]}
           />
           <Text
-            style={[styles.statusIcon, { fontSize: iconSize, color: LightColors.success }]}
+            style={[styles.statusIcon, { fontSize: iconSize, color: colors.success }]}
             allowFontScaling={false}
             accessible={false}
           >
@@ -164,6 +213,16 @@ function CrosswordCellBase({
           </Text>
         </>
       )}
+
+      {/* Word-complete green shimmer overlay */}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.wordFlash,
+          { backgroundColor: colors.success },
+          wordFlashStyle,
+        ]}
+      />
     </Pressable>
   );
 }
@@ -178,7 +237,11 @@ export const CrosswordCell = React.memo(CrosswordCellBase, (prev, next) => {
     prev.cell.isError === next.cell.isError &&
     prev.cell.revealed === next.cell.revealed &&
     prev.fontSize === next.fontSize &&
-    prev.cellSize === next.cellSize
+    prev.cellSize === next.cellSize &&
+    prev.colors === next.colors &&
+    prev.letterAnimKey === next.letterAnimKey &&
+    prev.wordCompleteAnimKey === next.wordCompleteAnimKey &&
+    prev.reduceMotion === next.reduceMotion
   );
 });
 
@@ -216,5 +279,14 @@ const styles = StyleSheet.create({
     right: 2,
     fontFamily: 'System',
     lineHeight: undefined,
+  },
+  wordFlash: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: 2,
+    opacity: 0,
   },
 });

@@ -1,6 +1,7 @@
 /**
  * Settings Tab — Font size, high contrast, dark mode, notifications, about.
  * NO account section. NO sign-in. NO subscription.
+ * Warmer, friendlier tone throughout.
  * PRD §4.2, §8.2
  */
 import React, { useCallback } from 'react';
@@ -135,9 +136,11 @@ export default function SettingsScreen() {
   const highContrast = useSettingsStore((s) => s.highContrast);
   const isDarkMode = useSettingsStore((s) => s.isDarkMode);
   const notificationsEnabled = useSettingsStore((s) => s.notificationsEnabled);
+  const largeKeyboard = useSettingsStore((s) => s.largeKeyboard);
   const setHighContrast = useSettingsStore((s) => s.setHighContrast);
   const setDarkMode = useSettingsStore((s) => s.setDarkMode);
   const setNotificationsEnabled = useSettingsStore((s) => s.setNotificationsEnabled);
+  const setLargeKeyboard = useSettingsStore((s) => s.setLargeKeyboard);
   const deviceId = useDeviceStore((s) => s.deviceId);
 
   const handleNotificationsToggle = useCallback(
@@ -194,8 +197,11 @@ export default function SettingsScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <AppText variant="title" style={{ paddingTop: spacing['4'], paddingBottom: spacing['2'] }}>
+      <AppText variant="title" style={{ paddingTop: spacing['5'], paddingBottom: spacing['1'] }}>
         Settings
+      </AppText>
+      <AppText variant="body" color="textSecondary" style={{ paddingBottom: spacing['2'] }}>
+        Make the app feel just right for you.
       </AppText>
 
       {/* Display */}
@@ -217,13 +223,24 @@ export default function SettingsScreen() {
         />
         <Row
           label="Dark Mode"
-          last
           right={
             <Switch
               value={isDarkMode}
               onValueChange={setDarkMode}
               trackColor={{ true: C.primary }}
               accessibilityLabel="Toggle dark mode"
+            />
+          }
+        />
+        <Row
+          label="Large Keyboard"
+          last
+          right={
+            <Switch
+              value={largeKeyboard}
+              onValueChange={setLargeKeyboard}
+              trackColor={{ true: C.primary }}
+              accessibilityLabel="Toggle large keyboard for easier typing"
             />
           }
         />
@@ -249,7 +266,7 @@ export default function SettingsScreen() {
       {/* About */}
       <Section title="About">
         <Row label="Rate the App" first onPress={handleRateApp} />
-        <Row label="Share the App" onPress={() => { void handleShareApp(); }} />
+        <Row label="Tell a Friend" onPress={() => { void handleShareApp(); }} />
         <Row label="Privacy Policy" onPress={handlePrivacyPolicy} />
         <Row
           label="Version"
@@ -257,6 +274,15 @@ export default function SettingsScreen() {
           right={<AppText variant="body" color="textSecondary">{appVersion}</AppText>}
         />
       </Section>
+
+      <AppText
+        variant="caption"
+        color="textMuted"
+        align="center"
+        style={{ paddingTop: spacing['6'], paddingBottom: spacing['4'] }}
+      >
+        Made with care for puzzle lovers everywhere.
+      </AppText>
     </ScrollView>
   );
 }

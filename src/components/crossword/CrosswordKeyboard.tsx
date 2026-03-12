@@ -6,6 +6,7 @@
  * - On press: puzzle.store.applyLetter(letter) + Haptics.impactAsync(Light)
  * - Keys whose letters are fully and correctly placed in the puzzle tint green.
  * - Never uses the native system keyboard.
+ * - Now theme-aware via useColors().
  *
  * PRD §5.2, §8.2
  */
@@ -19,7 +20,9 @@ import {
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { usePuzzleStore } from '@/stores/puzzle.store';
-import { LightColors } from '@/theme/colors';
+import { useSettingsStore } from '@/stores/settings.store';
+import { useColors } from '@/hooks/useColors';
+import { radius } from '@/theme/radius';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -29,10 +32,8 @@ const ROWS = [
   ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
 ] as const;
 
-const MIN_KEY_HEIGHT = 48;
-const MIN_KEY_WIDTH = 40;
-const MIN_BACKSPACE_WIDTH = 60;
 const KEY_GAP = 5;
+const HORIZONTAL_PADDING = 4;
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -40,12 +41,14 @@ interface KeyProps {
   label: string;
   onPress: () => void;
   width: number;
+  height: number;
   isCorrect: boolean;
+  colors: { keyDefault: string; keyCorrect: string; textPrimary: string; white: string };
 }
 
 // ─── Key sub-component ────────────────────────────────────────────────────────
 
-const Key = React.memo(function Key({ label, onPress, width, isCorrect }: KeyProps) {
+const Key = React.memo(function Key({ label, onPress, width, height, isCorrect, colors }: KeyProps) {
   return (
     <Pressable
       onPress={onPress}
@@ -53,12 +56,12 @@ const Key = React.memo(function Key({ label, onPress, width, isCorrect }: KeyPro
       accessibilityLabel={label}
       style={({ pressed }) => [
         styles.key,
-        { width, backgroundColor: isCorrect ? LightColors.keyCorrect : LightColors.keyDefault },
+        { width, height, backgroundColor: isCorrect ? colors.keyCorrect : colors.keyDefault },
         pressed && styles.keyPressed,
       ]}
     >
       <Text
-        style={[styles.keyLabel, { color: isCorrect ? LightColors.white : LightColors.textPrimary }]}
+        style={[styles.keyLabel, { color: isCorrect ? colors.white : colors.textPrimary }]}
         allowFontScaling={false}
       >
         {label}
@@ -70,9 +73,11 @@ const Key = React.memo(function Key({ label, onPress, width, isCorrect }: KeyPro
 interface BackspaceKeyProps {
   onPress: () => void;
   width: number;
+  height: number;
+  colors: { keyDefault: string; textPrimary: string };
 }
 
-const BackspaceKey = React.memo(function BackspaceKey({ onPress, width }: BackspaceKeyProps) {
+const BackspaceKey = React.memo(function BackspaceKey({ onPress, width, height, colors }: BackspaceKeyProps) {
   return (
     <Pressable
       onPress={onPress}
@@ -80,11 +85,11 @@ const BackspaceKey = React.memo(function BackspaceKey({ onPress, width }: Backsp
       accessibilityLabel="Backspace"
       style={({ pressed }) => [
         styles.key,
-        { width, backgroundColor: LightColors.keyDefault },
+        { width, height, backgroundColor: colors.keyDefault },
         pressed && styles.keyPressed,
       ]}
     >
-      <Text style={styles.backspaceIcon} allowFontScaling={false}>
+      <Text style={[styles.backspaceIcon, { color: colors.textPrimary }]} allowFontScaling={false}>
         ←
       </Text>
     </Pressable>
@@ -93,15 +98,10 @@ const BackspaceKey = React.memo(function BackspaceKey({ onPress, width }: Backsp
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/**
- * Returns a Set of letters that are fully and correctly placed in the puzzle
- * (i.e., every cell for that letter == correct letter, revealed or matching).
- */
 function deriveCorrectLetters(puzzle: ReturnType<typeof usePuzzleStore.getState>['activePuzzle']): Set<string> {
   const correct = new Set<string>();
   if (!puzzle) return correct;
 
-  // Count how many cells contain each letter correctly
   const letterTotal: Record<string, number> = {};
   const letterCorrect: Record<string, number> = {};
 
@@ -126,34 +126,41 @@ function deriveCorrectLetters(puzzle: ReturnType<typeof usePuzzleStore.getState>
 
 // ─── CrosswordKeyboard ────────────────────────────────────────────────────────
 
-function CrosswordKeyboardBase(): React.ReactElement {
+interface CrosswordKeyboardProps {
+  bottomInset?: number;
+}
+
+function CrosswordKeyboardBase({ bottomInset = 0 }: CrosswordKeyboardProps): React.ReactElement {
   const { width: screenWidth } = useWindowDimensions();
+  const C = useColors();
+  const largeKeyboard = useSettingsStore((s) => s.largeKeyboard);
   const applyLetter = usePuzzleStore((s) => s.applyLetter);
   const backspace = usePuzzleStore((s) => s.backspace);
   const activePuzzle = usePuzzleStore((s) => s.activePuzzle);
 
   const correctLetters = useMemo(() => deriveCorrectLetters(activePuzzle), [activePuzzle]);
 
-  // Compute key widths from available screen width
-  const horizontalPadding = 12;
-  const availableWidth = screenWidth - horizontalPadding * 2;
+  const gap = largeKeyboard ? 3 : KEY_GAP;
+  const hPad = largeKeyboard ? 2 : HORIZONTAL_PADDING;
+  const availableWidth = screenWidth - hPad * 2;
 
-  // Row 0: 10 keys
-  const row0KeyWidth = Math.max(
-    MIN_KEY_WIDTH,
-    (availableWidth - KEY_GAP * 9) / 10,
-  );
-  // Row 1: 9 keys
-  const row1KeyWidth = Math.max(
-    MIN_KEY_WIDTH,
-    (availableWidth - KEY_GAP * 8) / 9,
-  );
-  // Row 2: 7 letter keys + backspace
-  const backspaceWidth = Math.max(MIN_BACKSPACE_WIDTH, row0KeyWidth * 1.5);
-  const row2LetterWidth = Math.max(
-    MIN_KEY_WIDTH,
-    (availableWidth - backspaceWidth - KEY_GAP * 7) / 7,
-  );
+  // Row 0 has 10 keys with 9 gaps
+  const row0KeyWidth = (availableWidth - gap * 9) / 10;
+  // Row 1 has 9 keys with 8 gaps
+  const row1KeyWidth = (availableWidth - gap * 8) / 9;
+  // Row 2: backspace is 1.5× a normal key, 7 letter keys + backspace + 7 gaps
+  const backspaceWidth = Math.max(48, row0KeyWidth * 1.5);
+  const row2LetterWidth = (availableWidth - backspaceWidth - gap * 7) / 7;
+  // Dynamic key height: scale with key width, larger for accessibility
+  const heightRatio = largeKeyboard ? 1.6 : 1.4;
+  const keyHeight = Math.max(48, Math.round(row0KeyWidth * heightRatio));
+
+  const keyColors = useMemo(() => ({
+    keyDefault: C.keyDefault,
+    keyCorrect: C.keyCorrect,
+    textPrimary: C.textPrimary,
+    white: C.textInverse,
+  }), [C.keyDefault, C.keyCorrect, C.textPrimary, C.textInverse]);
 
   const handleLetter = useCallback(
     async (letter: string) => {
@@ -169,45 +176,51 @@ function CrosswordKeyboardBase(): React.ReactElement {
   }, [backspace]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: C.keyboardBg, paddingBottom: Math.max(8, bottomInset), paddingHorizontal: hPad, gap }]}>
       {/* Row 0 — QWERTYUIOP */}
-      <View style={styles.row}>
+      <View style={[styles.row, { gap }]}>
         {ROWS[0].map((letter) => (
           <Key
             key={letter}
             label={letter}
             width={row0KeyWidth}
+            height={keyHeight}
             isCorrect={correctLetters.has(letter)}
+            colors={keyColors}
             onPress={() => void handleLetter(letter)}
           />
         ))}
       </View>
 
       {/* Row 1 — ASDFGHJKL */}
-      <View style={styles.row}>
+      <View style={[styles.row, { gap }]}>
         {ROWS[1].map((letter) => (
           <Key
             key={letter}
             label={letter}
             width={row1KeyWidth}
+            height={keyHeight}
             isCorrect={correctLetters.has(letter)}
+            colors={keyColors}
             onPress={() => void handleLetter(letter)}
           />
         ))}
       </View>
 
       {/* Row 2 — ZXCVBNM + Backspace */}
-      <View style={styles.row}>
+      <View style={[styles.row, { gap }]}>
         {ROWS[2].map((letter) => (
           <Key
             key={letter}
             label={letter}
             width={row2LetterWidth}
+            height={keyHeight}
             isCorrect={correctLetters.has(letter)}
+            colors={keyColors}
             onPress={() => void handleLetter(letter)}
           />
         ))}
-        <BackspaceKey width={backspaceWidth} onPress={() => void handleBackspace()} />
+        <BackspaceKey width={backspaceWidth} height={keyHeight} colors={keyColors} onPress={() => void handleBackspace()} />
       </View>
     </View>
   );
@@ -219,25 +232,22 @@ export const CrosswordKeyboard = React.memo(CrosswordKeyboardBase);
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    gap: KEY_GAP,
-    backgroundColor: LightColors.keyboardBg,
+    paddingTop: 6,
+    paddingBottom: 4,
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: KEY_GAP,
   },
   key: {
-    height: MIN_KEY_HEIGHT,
-    minWidth: MIN_KEY_WIDTH,
-    borderRadius: 6,
+    minWidth: 28,
+    minHeight: 48,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: '#2D2019',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.18,
+    shadowOpacity: 0.15,
     shadowRadius: 1,
     elevation: 2,
   },
@@ -246,14 +256,10 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.95 }],
   },
   keyLabel: {
-    fontSize: 17,
+    fontSize: 22,
     fontWeight: '600',
   },
   backspaceIcon: {
-    fontSize: 20,
-    color: LightColors.textPrimary,
-  },
-  surface: {
-    backgroundColor: LightColors.keyDefault,
+    fontSize: 26,
   },
 });
